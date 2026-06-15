@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือการใช้งาน: Revit Family File Exporter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased py-10 px-4 md:px-0">
+
+<div class="max-w-5xl mx-auto space-y-10">
+    
+    <!-- Hero Section -->
+    <div class="glass-card rounded-3xl p-10 text-center relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-pink-400 via-rose-400 to-red-400"></div>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900 mb-4">Revit Family <span class="text-pink-600">File Exporter</span> <span class="text-2xl text-gray-500">(C#)</span></h1>
+        <p class="text-lg text-gray-600 max-w-2xl mx-auto">เครื่องมือสำหรับบันทึก editable Family จาก Active Project กลับออกไปเป็นไฟล์ <code>.rfa</code> ลงในโฟลเดอร์ที่ต้องการได้อย่างรวดเร็วและเป็นระบบ</p>
+    </div>
+
+    <!-- Installation & Usage -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- C# Add-in -->
+        <div class="glass-card rounded-2xl p-8 border-l-4 border-pink-500">
+            <h2 class="text-2xl font-bold mb-4 flex items-center"><span class="text-2xl mr-2">🚀</span> โหมด C# Add-in (แนะนำ)</h2>
+            <h3 class="font-semibold text-gray-800 mb-2">การติดตั้ง:</h3>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700 ml-2 mb-4 text-sm">
+                <li>นำไฟล์ <b>.dll ทั้งหมด</b> และไฟล์ <b>.addin</b> ไปวางไว้ที่โฟลเดอร์ Add-ins ของเครื่องคุณ</li>
+                <li>ตำแหน่ง: <code>%AppData%\Autodesk\Revit\Addins\[ปีเวอร์ชัน]</code></li>
+            </ol>
+            <h3 class="font-semibold text-gray-800 mb-2">การใช้งาน:</h3>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700 ml-2 text-sm">
+                <li>เปิดโปรแกรม Revit ขึ้นมา มองหาแท็บ <b>MTC Tools</b> ด้านบน</li>
+                <li>คลิกปุ่มสำหรับเครื่องมือ <b>File Exporter</b> เพื่อเริ่มใช้งานหน้าต่าง UI ทันที!</li>
+            </ol>
+        </div>
+
+        <!-- Dynamo Python -->
+        <div class="glass-card rounded-2xl p-8 border-l-4 border-purple-500">
+            <h2 class="text-2xl font-bold mb-4 flex items-center"><span class="text-2xl mr-2">🐍</span> โหมด Dynamo / Python</h2>
+            <h3 class="font-semibold text-gray-800 mb-2">การเตรียมตัว:</h3>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700 ml-2 mb-4 text-sm">
+                <li>ไม่ต้องติดตั้งลงใน C: เพียงแค่ก๊อปปี้โฟลเดอร์ <b>Python</b> ที่มีไฟล์ <code>.py</code> หรือ <code>.dyn</code> ไว้ในเครื่อง</li>
+            </ol>
+            <h3 class="font-semibold text-gray-800 mb-2">การใช้งาน:</h3>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700 ml-2 text-sm">
+                <li>เปิด Revit โปรเจกต์ใดก็ได้ -> ไปที่แท็บ Manage -> คลิก <b>Dynamo</b></li>
+                <li>เปิดไฟล์ <code>.dyn</code> ที่ทีมงานเตรียมไว้ให้ลงไปที่ Workspace</li>
+                <li>กด <b>Run</b> ที่มุมซ้ายล่าง</li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- Features & Settings -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="glass-card rounded-2xl p-8">
+            <h2 class="text-2xl font-bold mb-4 flex items-center"><span class="text-2xl mr-2">⚙️</span> โหมดการเลือกดาวน์โหลด</h2>
+            <ul class="space-y-4 text-gray-700">
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center font-bold mr-3">1</span>
+                    <div>
+                        <strong class="text-gray-900">Select by Family</strong><br>แสดงรายชื่อ Family ทั้งหมดในโปรเจกต์ เรียงตามตัวอักษรให้คุณเลือก
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center font-bold mr-3">2</span>
+                    <div>
+                        <strong class="text-gray-900">Select by Category</strong><br>แสดงรายชื่อหมวดหมู่ (Category) ให้คุณเลือกดึงแบบเหมารวมทั้งหมวดหมู่
+                    </div>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="glass-card rounded-2xl p-8">
+            <h2 class="text-2xl font-bold mb-4 flex items-center"><span class="text-2xl mr-2">🛡️</span> กฎการทำงานและข้อยกเว้น</h2>
+            
+            <div class="space-y-3">
+                <div class="flex items-start p-3 rounded-lg bg-gray-50 border border-gray-100 shadow-sm">
+                    <div class="mr-3 mt-1">📌</div>
+                    <div><span class="font-semibold text-gray-800">In-place Families:</span> <br><span class="text-sm text-gray-600">ระบบจะไม่ทำการดึง Family ที่สร้างขึ้นแบบ In-place (ระบบจะข้ามให้ทันที)</span></div>
+                </div>
+                <div class="flex items-start p-3 rounded-lg bg-gray-50 border border-gray-100 shadow-sm">
+                    <div class="mr-3 mt-1">📌</div>
+                    <div><span class="font-semibold text-gray-800">การตั้งชื่อไฟล์:</span> <br><span class="text-sm text-gray-600">อักขระพิเศษที่ไม่รองรับบน Windows จะถูกเปลี่ยนเป็น <code>_</code> และหากมีไฟล์ชื่อซ้ำกัน ระบบจะเติม <code>_1</code>, <code>_2</code> ให้โดยอัตโนมัติ</span></div>
+                </div>
+                <div class="flex items-start p-3 rounded-lg bg-gray-50 border border-gray-100 shadow-sm border-l-4 border-yellow-400">
+                    <div class="mr-3 mt-1">⚠️</div>
+                    <div><span class="font-semibold text-gray-800">ข้อควรระวัง:</span> <br><span class="text-sm text-gray-600">โปรดเลือกโฟลเดอร์ปลายทางให้ถูกต้องก่อนกดบันทึก กรณีดึงข้อมูลจำนวนมาก โปรแกรมจะมีหน้าต่างแจ้งเตือน หากมีการบันทึกไฟล์ทับของเดิม</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Installation Guide Section -->
+    <section class="mb-12 mt-12" id="installation-guide">
+        <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; color: #1f2937;">🔧 คู่มือการติดตั้ง (Installation Guide)</h2>
+    
+        <div style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid #374151;">
+            <h3 style="color: #1f2937; font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">💻 สำหรับเวอร์ชัน C# Add-in</h3>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ RevitFamilyFileExporter\CSharp):</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: #6b7280; line-height: 1.6; list-style-type: disc;">
+                <li><strong>ไฟล์ DLL:</strong> <code>bin\Release\net8.0-windows\RevitFamilyFileExporter.dll</code> (หรือ net48 สำหรับ Revit 2024)</li>
+                <li><strong>ไฟล์ Addin:</strong> <code>RevitFamilyFileExporter.addin</code></li>
+            </ul>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้ง:</p>
+            <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: #6b7280; line-height: 1.6; list-style-type: decimal;">
+                <li>นำไฟล์ทั้งสอง (DLL และ Addin) ไปวางไว้ที่: <br><code style="background: #f3f4f6; padding: 0.2rem 0.5rem; border-radius: 4px;">%AppData%\Autodesk\Revit\Addins\[Revit Version]\</code></li>
+                <li>ตัวอย่างเช่น: <code style="background: #f3f4f6; padding: 0.2rem 0.5rem; border-radius: 4px;">C:\Users\Username\AppData\Roaming\Autodesk\Revit\Addins\2024\</code></li>
+                <li>เปิดโปรแกรม Revit ขึ้นมา จะมีหน้าต่างแจ้งเตือน Security ให้กด <strong>Always Load</strong></li>
+            </ol>
+        </div>
+        
+        <div style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid #374151;">
+            <h3 style="color: #1f2937; font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">🐍 สำหรับเวอร์ชัน Python (ใช้งานผ่าน Dynamo Node)</h3>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ RevitFamilyFileExporter\Python):</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: #6b7280; line-height: 1.6; list-style-type: disc;">
+                <li><strong>ไฟล์ Python:</strong> <code>RevitFamilyFileExporter_Revit[เวอร์ชัน].py</code></li>
+            </ul>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้ง:</p>
+            <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: #6b7280; line-height: 1.6; list-style-type: decimal;">
+                <li>เปิดโปรแกรม Revit และเข้าไปที่แท็บ Manage > <strong>Dynamo</strong></li>
+                <li>สร้างไฟล์ใหม่ (New) หรือเปิด Script เดิมที่มีอยู่</li>
+                <li>ค้นหา Node ที่ชื่อว่า <strong>Python Script</strong> และลากลงมาบน Workspace</li>
+                <li>ดับเบิ้ลคลิกที่ Node เพื่อเปิดหน้าต่างแก้ไข Code</li>
+                <li>เปิดไฟล์ <code>RevitFamilyFileExporter_Revit[เวอร์ชัน].py</code> ด้วยโปรแกรม Notepad แล้วคัดลอก (Copy) โค้ดทั้งหมดมาวางทับในหน้าต่าง Python Script ของ Dynamo</li>
+                <li>กด <strong>Save Changes</strong> และสามารถกด <strong>Run</strong> เพื่อใช้งานได้ทันที</li>
+            </ol>
+        </div>
+        
+        <div class="card" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid #10b981;">
+            <h3 style="color: #10b981; font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">🛠️ สำหรับนักพัฒนา (Developer Guide)</h3>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">การ Build โปรเจกต์ C# (จากโฟลเดอร์ CSharp):</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: #6b7280; line-height: 1.6; list-style-type: disc;">
+                <li>คุณสามารถรันไฟล์ <code>build_all.bat</code> เพื่อสั่ง Build ทุกเวอร์ชัน (2024, 2025, 2026) พร้อมกันได้ในคลิกเดียว</li>
+                <li>หรือจะรันไฟล์แยกเช่น <code>build_2024.bat</code> เพื่อคอมไพล์เฉพาะเวอร์ชันที่ต้องการ</li>
+                <li>สคริปต์จะทำการสร้างไฟล์ DLL และคัดลอกไฟล์ทั้งหมดไปยังโฟลเดอร์ Release ให้อัตโนมัติ</li>
+                <li>อ่านรายละเอียดเพิ่มเติมเกี่ยวกับการแก้สคริปต์ได้ใน <code>README_Build_Instructions.md</code></li>
+            </ul>
+        </div>
+    </section>
+
+    <footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+        <p style="color: black; font-weight: bold; font-size: 1rem;">&copy; METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</p>
+    </footer>
+    
+</div>
+
+</body>
+</html>

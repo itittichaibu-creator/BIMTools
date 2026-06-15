@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <!-- [VERSION] Assembly path and package location must match the Revit 2026 Release layout. -->
+  <AddIn Type="Application">
+    <Name>RevitFamilyQAInspector</Name>
+    <Assembly>RevitFamilyQAInspector\RevitFamilyQAInspector.dll</Assembly>
+    <!-- [DO NOT EDIT] FullClassName and ClientId identify the deployed application. -->
+    <FullClassName>RevitFamilyQAInspector.App</FullClassName>
+    <ClientId>D2A5E4F8-13B2-4A7C-90D1-8F3E2C6A9B4D</ClientId>
+    <VendorId>MTC</VendorId>
+    <VendorDescription>METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</VendorDescription>
+  </AddIn>
+</RevitAddIns>

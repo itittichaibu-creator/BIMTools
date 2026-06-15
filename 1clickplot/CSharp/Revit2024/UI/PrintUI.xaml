@@ -1,0 +1,174 @@
+<Window x:Class="MTC_1ClickPlot.UI.PrintUI"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MTC_Plot Tools" Width="560" Height="940"
+        Background="#FFF0F0" Topmost="True" WindowStartupLocation="CenterScreen">
+    <TabControl Background="Transparent" BorderThickness="0">
+        <TabItem Header="⚙️ ตั้งค่าการพิมพ์" FontSize="14" FontWeight="Bold" Foreground="#4A4A4A">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20">
+            <Label Content="1. เลือกรายการที่ต้องการ Exclude (ไม่เปลี่ยนเป็นสีดำ):" FontWeight="Bold" Background="#FFE8E8" Foreground="#4A4A4A" Padding="5"/>
+            <TextBox Name="txtSearch" Height="25" Margin="0,5,0,5" TextChanged="txtSearch_TextChanged"/>
+            <ListBox Name="lbCategories" Height="180" Margin="0,0,0,10"/>
+
+            <Label Content="2. ตั้งค่า Printer และ Print Setting:" FontWeight="Bold" Background="#FFE8E8" Foreground="#4A4A4A" Padding="5" Margin="0,5,0,0"/>
+            <TextBlock Text="เลือก Printer:" Margin="5,8,0,2"/>
+            <ComboBox Name="cbPrinter" Margin="0,0,0,8"/>
+            <TextBlock Text="เลือก Print Setting:" Margin="5,0,0,2"/>
+            <ComboBox Name="cbPrintSetting" Margin="0,0,0,10"/>
+
+            <Label Content="3. เลือกโหมดการระบุ View/Sheet ที่จะ Plot:" FontWeight="Bold" Background="#FFE8E8" Foreground="#4A4A4A" Padding="5" Margin="0,5,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="5,8,0,5">
+                <RadioButton Name="rbModeSet" Content="ใช้ View/Sheet Set (แบบเดิม)" IsChecked="True" GroupName="PlotMode" Margin="0,0,20,0" Checked="rbMode_Checked"/>
+                <RadioButton Name="rbModeCustom" Content="เลือก View/Sheet เอง (แบบใหม่)" GroupName="PlotMode" Checked="rbMode_Checked"/>
+            </StackPanel>
+
+            <StackPanel Name="panelSetMode" Margin="0,0,0,10">
+                <TextBlock Text="เลือก View / Sheet Set:" Margin="5,0,0,2"/>
+                <ComboBox Name="cbViewSet" Margin="0,0,0,5"/>
+            </StackPanel>
+
+            <StackPanel Name="panelCustomMode" Visibility="Collapsed" Margin="0,0,0,10">
+                <TextBlock Text="ค้นหา Sheet/View:" Margin="5,0,0,2"/>
+                <TextBox Name="txtSheetSearch" Height="25" Margin="0,2,0,5" TextChanged="txtSheetSearch_TextChanged"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                    <Button Name="btnSelectAll" Content="Select All" Width="90" Height="25" Margin="0,0,5,0" Background="#FF9E9E" Foreground="White" Click="btnSelectAll_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                    <Button Name="btnClearAll"  Content="Clear All"  Width="90" Height="25" Background="#FFC1C1" Foreground="#4A4A4A" Click="btnClearAll_Click">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                </StackPanel>
+                <ListBox Name="lbSheets" Height="200" Margin="0,0,0,5"/>
+            </StackPanel>
+
+            <Label Content="4. ตั้งค่าไฟล์ Output:" FontWeight="Bold" Background="#FFE8E8" Foreground="#4A4A4A" Padding="5" Margin="0,5,0,0"/>
+            <TextBlock Text="รูปแบบการเซฟไฟล์:" Margin="5,8,0,2"/>
+            <RadioButton Name="rbCombine"  Content="Combine — รวมเป็นไฟล์เดียว" IsChecked="True" Margin="5,0,0,3"/>
+            <RadioButton Name="rbSeparate" Content="Separate — แยกแต่ละ Sheet/View" Margin="5,0,0,10"/>
+
+            <TextBlock Text="โฟลเดอร์สำหรับเซฟไฟล์ (Output Path):" Margin="5,0,0,2"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                <TextBox Name="txtPath" Width="370" Height="25" Margin="5,0,5,0" Text="C:\Temp"/>
+                <Button Name="btnBrowse" Content="Browse..." Width="80" Height="25" Background="#FF9E9E" Foreground="White" Click="btnBrowse_Click">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="6"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </StackPanel>
+
+            <CheckBox Name="chkAutoRename" Content="เปิดใช้ระบบ Auto-Rename (ตั้งชื่อไฟล์ด้วย Sheet Number อัตโนมัติ)" IsChecked="True" Margin="0,0,0,5" Foreground="#0055FF" FontWeight="Bold"/>
+            <CheckBox Name="chkDoPrint" Content="สั่ง Plot ทันที (พร้อมระบบเช็คคิวอัจฉริยะ)" IsChecked="True" Margin="0,0,0,10"/>
+            <Button Name="btnRun" Content="RUN PROCESS" Height="50" Background="#FF9E9E" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" Click="btnRun_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="6"/>
+                    </Style>
+                </Button.Resources>
+            </Button>
+            
+            <TextBlock Text="© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD" 
+                       Foreground="#FF9E9E" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,0" FontSize="10"/>
+        </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem Header="📖 คู่มือการใช้งาน" FontSize="14" FontWeight="Bold" Foreground="#4A4A4A">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="20">
+                    <TextBlock Text="คู่มือการใช้งาน &amp; สรุป Logic" FontSize="22" FontWeight="Bold" Foreground="#FF8080" TextAlignment="Center" Margin="0,0,0,5"/>
+                    <TextBlock Text="ปลั๊กอิน MTC 1ClickPlot Pro (Revit C# Add-in)" FontSize="12" Foreground="#6B6B6B" TextAlignment="Center" Margin="0,0,0,20"/>
+                    
+                    <Border BorderBrush="#FFC1C1" BorderThickness="0,0,0,1" Margin="0,0,0,20"/>
+                    
+                    <!-- Section 1 -->
+                    <TextBlock Text="1. สรุปฟีเจอร์เด่นและการทำงาน (Core Logic)" FontSize="16" FontWeight="Bold" Foreground="#FF8080" Margin="0,0,0,10"/>
+                    
+                    <Border Background="#FFFFFF" BorderBrush="#FFC1C1" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="1. การแปลงสีชั่วคราว (Temporary Black &amp; White)" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A" Margin="0,0,0,5"/>
+                            <TextBlock Text="• โปรแกรมจะเปลี่ยนสีเส้นทั้งหมดให้กลายเป็นสีดำชั่วคราว เมื่อสั่ง Print" TextWrapping="Wrap" Margin="10,0,0,2" Foreground="#4A4A4A"/>
+                            <TextBlock Text="• เมื่อพิมพ์เสร็จสิ้น จะคืนค่าสีเดิม (Revert) ให้อัตโนมัติ" TextWrapping="Wrap" Margin="10,0,0,0" Foreground="#4A4A4A"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Background="#FFFFFF" BorderBrush="#FFC1C1" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="2. ตรวจจับคิวพิมพ์อัตโนมัติ (Spooler Detection)" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A" Margin="0,0,0,5"/>
+                            <TextBlock Text="• โปรแกรมสามารถ ตรวจจับคิวพิมพ์จาก Windows Spooler เพื่อตรวจสอบว่าไฟล์ถูกส่งไปที่เครื่องพิมพ์จำลองจนเสร็จสมบูรณ์ ป้องกันพิมพ์ซ้อน" TextWrapping="Wrap" Margin="10,0,0,0" Foreground="#4A4A4A"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <Border Background="#FFFFFF" BorderBrush="#FFC1C1" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="3. ระบบ Auto-Rename &amp; Move" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A" Margin="0,0,0,5"/>
+                            <TextBlock Text="• ตรรกะการตั้งชื่อ: ดึงค่า Sheet Number มาเป็นชื่อไฟล์ และตัดตัวอักษรพิเศษออกอัตโนมัติ" TextWrapping="Wrap" Margin="10,0,0,2" Foreground="#4A4A4A"/>
+                            <TextBlock Text="• การทำงาน: ค้นหาไฟล์ใน Temp Folder เปลี่ยนชื่อ แล้วย้ายไฟล์ไปยังโฟลเดอร์ปลายทาง" TextWrapping="Wrap" Margin="10,0,0,0" Foreground="#4A4A4A"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Section 2 -->
+                    <TextBlock Text="2. วิธีการใช้งานสำหรับ User (User Workflow)" FontSize="16" FontWeight="Bold" Foreground="#FF8080" Margin="0,0,0,10"/>
+                    <Border Background="#FFFFFF" BorderBrush="#FFC1C1" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="1) เปิด Revit และคลิกปุ่ม MTC 1ClickPlot บนแถบเมนู Add-in" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="2) เลือกหมวดหมู่ที่ต้องการยกเว้น (ไม่ต้องการให้เปลี่ยนเป็นสีดำ)" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="3) เลือกเครื่องพิมพ์ (PDF24) และตั้งค่า Print Settings" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="4) เลือก View/Sheet (แบบ Set หรือ Custom Select)" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="5) ตั้งค่า Output (รวมเป็นไฟล์เดียว หรือ Auto-Rename แยกแผ่น)" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="6) เลือกโฟลเดอร์ปลายทาง" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="7) กดปุ่ม RUN PROCESS" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,10" Foreground="#4A4A4A"/>
+                            
+                            <Border Background="#E8F5E9" BorderBrush="#81C784" BorderThickness="1" CornerRadius="4" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="📂 ผลลัพธ์ไฟล์ (Output Location):" FontWeight="Bold" Foreground="#2E7D32" Margin="0,0,0,5"/>
+                                    <TextBlock Text="- หากรวมไฟล์: จะได้ไฟล์ Combined_Print.pdf ในโฟลเดอร์ที่คุณเลือก" TextWrapping="Wrap" Foreground="#4A4A4A"/>
+                                    <TextBlock Text="- หากแยกไฟล์: จะได้ไฟล์ชื่อ {Sheet Number}.pdf แยกเป็นแผ่นๆ" TextWrapping="Wrap" Foreground="#4A4A4A"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Section 3 -->
+                    <TextBlock Text="3. การตั้งค่า PDF24 (PDF24 Configuration)" FontSize="16" FontWeight="Bold" Foreground="#FF8080" Margin="0,0,0,10"/>
+                    <Border Background="#FFFFFF" BorderBrush="#FFB74D" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="1) เปิดโปรแกรม PDF24 Settings (ไอคอนรูปฟันเฟือง)" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="2) ไปที่เมนู PDF Printer (เครื่องพิมพ์ PDF)" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="3) เปิดใช้งานระบบบันทึกอัตโนมัติ (Auto-Save)" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="4) ตั้งค่าโฟลเดอร์ปลายทาง (Directory) ให้เป็น: C:\Revit_PDF_Temp" TextWrapping="Wrap" FontWeight="Bold" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="*จำเป็นต้องตั้งค่าให้ตรงกับ Config เพื่อให้ปลั๊กอินดักจับไฟล์ได้" FontStyle="Italic" Foreground="#6B6B6B" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Section 4 -->
+                    <TextBlock Text="4. วิธีนำไฟล์ไปติดตั้ง (Deployment)" FontSize="16" FontWeight="Bold" Foreground="#FF8080" Margin="0,0,0,10"/>
+                    <Border Background="#FFFFFF" BorderBrush="#FFC1C1" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="1) เตรียมไฟล์ MTC_1ClickPlot.dll" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="2) เตรียมไฟล์ MTC_1ClickPlot.addin" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="3) นำไฟล์ทั้ง 2 ไปวางที่ C:\Users\Username\AppData\Roaming\Autodesk\Revit\Addins\2024\" TextWrapping="Wrap" Margin="0,0,0,5" Foreground="#4A4A4A"/>
+                            <TextBlock Text="4) เปิดโปรแกรม Revit 2024 ขึ้นมา" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="#4A4A4A"/>
+                            <Border Background="#FFE8E8" BorderBrush="#FFC1C1" BorderThickness="1" CornerRadius="4" Padding="10">
+                                <StackPanel>
+                                    <TextBlock Text="💡 เคล็ดลับการอัปเดต:" FontWeight="Bold" Foreground="#FF8080" Margin="0,0,0,5"/>
+                                    <TextBlock Text="หากเคยติดตั้งแล้ว ไม่ต้องยุ่งกับ .addin อีก ให้นำ .dll ใหม่ไปวางทับได้เลย" TextWrapping="Wrap" Foreground="#4A4A4A"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</Window>

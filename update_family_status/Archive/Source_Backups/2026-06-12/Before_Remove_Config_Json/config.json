@@ -1,0 +1,9 @@
+{
+  "sheet_name": "MTC_Library ME_R24",
+  "log_sheet_name": "Update Log",
+  "allowed_extensions": [
+    ".rfa",
+    ".rvt",
+    ".csv"
+  ]
+}

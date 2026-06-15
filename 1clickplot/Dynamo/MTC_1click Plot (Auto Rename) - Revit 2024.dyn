@@ -1,0 +1,160 @@
+{
+  "Uuid": "dc6cce9b-8e98-4285-b064-0a357259c00f",
+  "IsCustomNode": false,
+  "Description": "",
+  "Name": "MTC_1click Plot (Auto Rename)",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# -*- coding: utf-8 -*-\r\n\"\"\"\r\nScript: MTC Change Object & Line Style Color 1clickplot (Refactored + Auto-Rename)\r\nArchitecture: Single-file with Separation of Concerns (SoC) + TransactionGroup Rollback\r\n\"\"\"\r\nimport clr\r\nimport System\r\nimport re\r\nimport os\r\nimport time\r\nimport shutil\r\n\r\n# --- Load Revit API ---\r\nclr.AddReference('RevitServices')\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\n\r\nclr.AddReference('RevitAPI')\r\nfrom Autodesk.Revit.DB import (\r\n    Color as RevitColor, Transaction, TransactionGroup, FilteredElementCollector,\r\n    ViewSheetSet, PrintSetting, View, ViewSheet, ElementId, ViewSet\r\n)\r\n\r\n# --- Load Windows / WPF API ---\r\nclr.AddReference(\"PresentationFramework\")\r\nclr.AddReference(\"PresentationCore\")\r\nclr.AddReference(\"System.Xml\")\r\nclr.AddReference(\"System.Printing\")\r\nclr.AddReference(\"System.Windows.Forms\")\r\nclr.AddReference(\"System.Drawing\")\r\n\r\nfrom System.Windows.Markup import XamlReader\r\nfrom System.IO import StringReader\r\nfrom System.Xml import XmlReader\r\nfrom System.Windows.Controls import CheckBox\r\nfrom System.Drawing.Printing import PrinterSettings\r\nfrom System.Printing import LocalPrintServer\r\nfrom System.Windows.Forms import FolderBrowserDialog, DialogResult\r\n\r\n# ==========================================\r\n# 1. Config & Utilities\r\n# ==========================================\r\nclass Config:\r\n    IS_ACTIVE = IN[0] if isinstance(IN[0], bool) else True\r\n    DEFAULT_EXCLUSIONS = [\"Revision Clouds\", \"Revision Cloud Tags\"]\r\n    BLACK_COLOR = RevitColor(0, 0, 0)\r\n    TARGET_PRINTER = \"PDF24\"\r\n    TEMP_PDF_FOLDER = r\"C:\\Revit_PDF_Temp\"\r\n    TARGET_PARAM_NAME = \"Sheet Number\" #\"FileName\" ของเดิม\r\n\r\n    XAML_UI = \"\"\"\r\n    <Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\r\n            xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\r\n            Title=\"MTC_Plot Tools\" Width=\"560\" Height=\"920\"\r\n            Background=\"#F5F5F5\" Topmost=\"True\" WindowStartupLocation=\"CenterScreen\">\r\n        <ScrollViewer VerticalScrollBarVisibility=\"Auto\">\r\n        <StackPanel Margin=\"20\">\r\n            <Label Content=\"1. เลือกรายการที่ต้องการ Exclude (ไม่เปลี่ยนเป็นสีดำ):\" FontWeight=\"Bold\" Background=\"#E0E0E0\" Padding=\"5\"/>\r\n            <TextBox Name=\"txtSearch\" Height=\"25\" Margin=\"0,5,0,5\"/>\r\n            <ListBox Name=\"lbCategories\" Height=\"180\" Margin=\"0,0,0,10\"/>\r\n\r\n            <Label Content=\"2. ตั้งค่า Printer และ Print Setting:\" FontWeight=\"Bold\" Background=\"#E0E0E0\" Padding=\"5\" Margin=\"0,5,0,0\"/>\r\n            <TextBlock Text=\"เลือก Printer:\" Margin=\"5,8,0,2\"/>\r\n            <ComboBox Name=\"cbPrinter\" Margin=\"0,0,0,8\"/>\r\n            <TextBlock Text=\"เลือก Print Setting:\" Margin=\"5,0,0,2\"/>\r\n            <ComboBox Name=\"cbPrintSetting\" Margin=\"0,0,0,10\"/>\r\n\r\n            <Label Content=\"3. เลือกโหมดการระบุ View/Sheet ที่จะ Plot:\" FontWeight=\"Bold\" Background=\"#E0E0E0\" Padding=\"5\" Margin=\"0,5,0,0\"/>\r\n            <StackPanel Orientation=\"Horizontal\" Margin=\"5,8,0,5\">\r\n                <RadioButton Name=\"rbModeSet\" Content=\"ใช้ View/Sheet Set (แบบเดิม)\" IsChecked=\"True\" GroupName=\"PlotMode\" Margin=\"0,0,20,0\"/>\r\n                <RadioButton Name=\"rbModeCustom\" Content=\"เลือก View/Sheet เอง (แบบใหม่)\" GroupName=\"PlotMode\"/>\r\n            </StackPanel>\r\n\r\n            <StackPanel Name=\"panelSetMode\" Margin=\"0,0,0,10\">\r\n                <TextBlock Text=\"เลือก View / Sheet Set:\" Margin=\"5,0,0,2\"/>\r\n                <ComboBox Name=\"cbViewSet\" Margin=\"0,0,0,5\"/>\r\n            </StackPanel>\r\n\r\n            <StackPanel Name=\"panelCustomMode\" Visibility=\"Collapsed\" Margin=\"0,0,0,10\">\r\n                <TextBlock Text=\"ค้นหา Sheet/View:\" Margin=\"5,0,0,2\"/>\r\n                <TextBox Name=\"txtSheetSearch\" Height=\"25\" Margin=\"0,2,0,5\"/>\r\n                <StackPanel Orientation=\"Horizontal\" Margin=\"0,0,0,5\">\r\n                    <Button Name=\"btnSelectAll\" Content=\"Select All\" Width=\"90\" Height=\"22\" Margin=\"0,0,5,0\"/>\r\n                    <Button Name=\"btnClearAll\"  Content=\"Clear All\"  Width=\"90\" Height=\"22\"/>\r\n                </StackPanel>\r\n                <ListBox Name=\"lbSheets\" Height=\"200\" Margin=\"0,0,0,5\"/>\r\n            </StackPanel>\r\n\r\n            <Label Content=\"4. ตั้งค่าไฟล์ Output:\" FontWeight=\"Bold\" Background=\"#E0E0E0\" Padding=\"5\" Margin=\"0,5,0,0\"/>\r\n            <TextBlock Text=\"รูปแบบการเซฟไฟล์:\" Margin=\"5,8,0,2\"/>\r\n            <RadioButton Name=\"rbCombine\"  Content=\"Combine — รวมเป็นไฟล์เดียว\" IsChecked=\"True\" Margin=\"5,0,0,3\"/>\r\n            <RadioButton Name=\"rbSeparate\" Content=\"Separate — แยกแต่ละ Sheet/View\" Margin=\"5,0,0,10\"/>\r\n\r\n            <TextBlock Text=\"โฟลเดอร์สำหรับเซฟไฟล์ (Output Path):\" Margin=\"5,0,0,2\"/>\r\n            <StackPanel Orientation=\"Horizontal\" Margin=\"0,0,0,15\">\r\n                <TextBox Name=\"txtPath\" Width=\"370\" Height=\"25\" Margin=\"5,0,5,0\" Text=\"C:\\Temp\"/>\r\n                <Button Name=\"btnBrowse\" Content=\"Browse...\" Width=\"80\" Height=\"25\"/>\r\n            </StackPanel>\r\n\r\n            <CheckBox Name=\"chkAutoRename\" Content=\"เปิดใช้ระบบ Auto-Rename (ดึงชื่อไฟล์จาก Parameter 'FileName')\" IsChecked=\"True\" Margin=\"0,0,0,5\" Foreground=\"#0055FF\" FontWeight=\"Bold\"/>\r\n            <CheckBox Name=\"chkDoPrint\" Content=\"สั่ง Plot ทันที (พร้อมระบบเช็คคิวอัจฉริยะ)\" IsChecked=\"True\" Margin=\"0,0,0,10\"/>\r\n            <Button Name=\"btnRun\" Content=\"RUN PROCESS\" Height=\"50\" Background=\"#212121\" Foreground=\"#FFFFFF\" FontWeight=\"Bold\"/>\r\n            <TextBlock Text=\"© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD\" Foreground=\"#FF9E9E\" FontWeight=\"SemiBold\" HorizontalAlignment=\"Center\" Margin=\"0,20,0,0\" FontSize=\"10\"/>\r\n        </StackPanel>\r\n        </ScrollViewer>\r\n    </Window>\r\n    \"\"\"\r\n\r\ndef natural_sort_key(text):\r\n    return [int(c) if c.isdigit() else c.lower() for c in re.split('([0-9]+)', text)]\r\n\r\ndef get_elem(eid):\r\n    try: return doc.GetElement(eid)\r\n    except Exception: return None\r\n\r\n# ==========================================\r\n# 2. Managers (Revit & System Print)\r\n# ==========================================\r\nclass PrintSystemManager:\r\n    @staticmethod\r\n    def get_installed_printers():\r\n        return sorted([p for p in PrinterSettings.InstalledPrinters], key=natural_sort_key)\r\n\r\n    @staticmethod\r\n    def wait_for_spooler(printer_name, timeout_limit=120):\r\n        try:\r\n            print_server = LocalPrintServer()\r\n            print_queue  = print_server.GetPrintQueue(printer_name)\r\n            time.sleep(1)\r\n            start_time = time.time()\r\n            \r\n            while True:\r\n                print_queue.Refresh()\r\n                if print_queue.NumberOfJobs == 0:\r\n                    return u\"✅ พิมพ์เสร็จสมบูรณ์! ระบบกำลังคืนค่าสี...\"\r\n                if (time.time() - start_time) > timeout_limit:\r\n                    return u\"⚠️ Timeout 2 นาที ข้ามการรอและคืนค่าสี...\"\r\n                time.sleep(1)\r\n        except Exception:\r\n            time.sleep(5) # Fallback หากเข้าถึง Spooler ไม่ได้\r\n            return u\"✅ ส่งคำสั่ง Plot สำเร็จ (Fallback 5s)\"\r\n            \r\n    @staticmethod\r\n    def watch_and_rename_files(rename_map, out_dir):\r\n        try:\r\n            processed = 0\r\n            expected = len(rename_map)\r\n            timeout = 600\r\n            start_t = time.time()\r\n            \r\n            while processed < expected:\r\n                if time.time() - start_t > timeout:\r\n                    return u\"\\n⚠️ หมดเวลารอไฟล์จาก PDF24 (Timeout)\"\r\n                    \r\n                if os.path.exists(Config.TEMP_PDF_FOLDER):\r\n                    for filename in os.listdir(Config.TEMP_PDF_FOLDER):\r\n                        if filename.endswith(\".pdf\"):\r\n                            match = re.search(r\" - Sheet - (.*?) - \", filename)\r\n                            if match:\r\n                                sheet_num_extracted = match.group(1).strip()\r\n                                if sheet_num_extracted in rename_map:\r\n                                    old_path = os.path.join(Config.TEMP_PDF_FOLDER, filename)\r\n                                    desired_name = rename_map[sheet_num_extracted]\r\n                                    new_path = os.path.join(out_dir, desired_name)\r\n                                    \r\n                                    if os.path.exists(new_path):\r\n                                        try: os.remove(new_path)\r\n                                        except: pass\r\n                                    \r\n                                    try:\r\n                                        shutil.move(old_path, new_path)\r\n                                        processed += 1\r\n                                        del rename_map[sheet_num_extracted]\r\n                                    except:\r\n                                        pass\r\n                time.sleep(1)\r\n            \r\n            if processed > 0:\r\n                return u\"\\n✅ เปลี่ยนชื่อและย้ายไฟล์สำเร็จ {} แผ่น\".format(processed)\r\n            return u\"\"\r\n        except Exception as e:\r\n            return u\"\\n❌ Rename Error: \" + str(e)\r\n\r\nclass RevitDataManager:\r\n    def __init__(self, doc):\r\n        self.doc = doc\r\n        self.cat_obj_map = {}\r\n\r\n    def get_print_settings(self):\r\n        ps_elems = FilteredElementCollector(self.doc).OfClass(PrintSetting).ToElements()\r\n        ps_id_map = {ps.Name: ps.Id for ps in ps_elems if ps.Name}\r\n        return sorted(ps_id_map.keys(), key=natural_sort_key), ps_id_map\r\n\r\n    def get_view_sheet_sets(self):\r\n        vs_elems = FilteredElementCollector(self.doc).OfClass(ViewSheetSet).ToElements()\r\n        vs_id_map = {vs.Name: vs.Id for vs in vs_elems if vs.Name and not vs.Name.startswith(\"<\")}\r\n        return sorted(vs_id_map.keys(), key=natural_sort_key), vs_id_map\r\n\r\n    def get_printable_items(self):\r\n        all_sheets = FilteredElementCollector(self.doc).OfClass(ViewSheet).ToElements()\r\n        sheets_data = sorted(\r\n            [{\"name\": u\"[Sheet] {}: {}\".format(s.SheetNumber, s.Name), \"id\": s.Id} for s in all_sheets],\r\n            key=lambda x: natural_sort_key(x[\"name\"])\r\n        )\r\n        all_views = FilteredElementCollector(self.doc).OfClass(View).ToElements()\r\n        views_data = sorted(\r\n            [{\"name\": u\"[View] {}\".format(v.Name), \"id\": v.Id} for v in all_views \r\n             if not v.IsTemplate and v.CanBePrinted and not hasattr(v, 'SheetNumber')],\r\n            key=lambda x: natural_sort_key(x[\"name\"])\r\n        )\r\n        return sheets_data + views_data\r\n\r\n    def get_categories(self):\r\n        cat_names = {}\r\n        for cat in self.doc.Settings.Categories:\r\n            try:\r\n                if \".dwg\" in cat.Name.lower(): continue\r\n                cat_names[cat.Name] = cat.Name\r\n                self.cat_obj_map[cat.Name] = cat\r\n                for subcat in cat.SubCategories:\r\n                    if \".dwg\" not in subcat.Name.lower():\r\n                        key = \"{}  >  {}\".format(cat.Name, subcat.Name)\r\n                        cat_names[key] = key\r\n                        self.cat_obj_map[key] = subcat\r\n            except AttributeError: pass\r\n        return cat_names\r\n\r\n    def change_colors_to_black(self, excluded_names):\r\n        # ใช้วิธีลุยเปลี่ยนเป็นสีดำทั้งหมดโดยไม่ต้องเก็บค่าเดิม (เพราะเราใช้ Rollback)\r\n        for name, cat in self.cat_obj_map.items():\r\n            if name not in excluded_names:\r\n                try: cat.LineColor = Config.BLACK_COLOR\r\n                except AttributeError: pass\r\n        self.doc.Regenerate()\r\n\r\n    def apply_print_settings_and_submit(self, ui_data, ps_id_map, vs_id_map):\r\n        pm = self.doc.PrintManager\r\n        pm.SelectNewPrintDriver(ui_data['printer'])\r\n        pm.PrintRange = pm.PrintRange.Select\r\n        pm.PrintToFile = True\r\n\r\n        out_dir = ui_data['out_path']\r\n        if not os.path.exists(out_dir): os.makedirs(out_dir)\r\n\r\n        pm.CombinedFile = ui_data['is_combine']\r\n        \r\n        # --- Auto Rename Prep ---\r\n        rename_map = {}\r\n        if not pm.CombinedFile and ui_data.get('auto_rename', False):\r\n            sheets_to_print = []\r\n            if ui_data['use_custom_mode']:\r\n                for vid in ui_data['selected_view_ids']:\r\n                    v = get_elem(vid)\r\n                    if v and isinstance(v, ViewSheet):\r\n                        sheets_to_print.append(v)\r\n            else:\r\n                vs_id = vs_id_map.get(ui_data['view_set'])\r\n                if vs_id:\r\n                    vs_elem = get_elem(vs_id)\r\n                    if vs_elem:\r\n                        for v in vs_elem.Views:\r\n                            if isinstance(v, ViewSheet):\r\n                                sheets_to_print.append(v)\r\n            \r\n            for sheet in sheets_to_print:\r\n                sheet_num = sheet.SheetNumber\r\n                sheet_name = sheet.Name\r\n                param = sheet.LookupParameter(Config.TARGET_PARAM_NAME)\r\n                new_filename = u\"{} - {}.pdf\".format(sheet_num, sheet_name)\r\n                if param and param.HasValue:\r\n                    val = param.AsString()\r\n                    if val and val.strip() != \"\":\r\n                        clean_val = re.sub(r'[\\\\/*?:\"<>|]', \"\", val)\r\n                        new_filename = u\"{}.pdf\".format(clean_val)\r\n                rename_map[sheet_num] = new_filename\r\n\r\n        if not pm.CombinedFile:\r\n            if ui_data.get('auto_rename', False):\r\n                if not os.path.exists(Config.TEMP_PDF_FOLDER):\r\n                    os.makedirs(Config.TEMP_PDF_FOLDER)\r\n                pm.PrintToFileName = os.path.join(Config.TEMP_PDF_FOLDER, \"Sheet.pdf\")\r\n            else:\r\n                pm.PrintToFileName = os.path.join(out_dir, \"Sheet.pdf\")\r\n        else:\r\n            pm.PrintToFileName = os.path.join(out_dir, \"Combined_Print.pdf\")\r\n\r\n        # Apply Print Setting\r\n        ps_id = ps_id_map.get(ui_data['print_setting'])\r\n        if ps_id:\r\n            ps_elem = get_elem(ps_id)\r\n            if ps_elem: pm.PrintSetup.CurrentPrintSetting = ps_elem\r\n\r\n        # Apply ViewSheetSet (Custom หรือ Set เดิม)\r\n        if not ui_data['use_custom_mode']:\r\n            vs_id = vs_id_map.get(ui_data['view_set'])\r\n            if vs_id:\r\n                vs_elem = get_elem(vs_id)\r\n                if vs_elem: pm.ViewSheetSetting.CurrentViewSheetSet = vs_elem\r\n        else:\r\n            if ui_data['selected_view_ids']:\r\n                vss = pm.ViewSheetSetting\r\n                view_set = ViewSet()\r\n                for vid in ui_data['selected_view_ids']:\r\n                    v = get_elem(vid)\r\n                    if v: view_set.Insert(v)\r\n                vss.CurrentViewSheetSet.Views = view_set\r\n                try: vss.SaveAs(\"_MTC_Temp_Set\")\r\n                except Exception: vss.Save()\r\n            else:\r\n                raise Exception(u\"⚠️ ไม่ได้เลือก Sheet/View ใดเลยในโหมด Custom\")\r\n\r\n        pm.SubmitPrint()\r\n        return rename_map\r\n\r\n# ==========================================\r\n# 3. UI Controller (จัดการหน้าจออย่างเดียว)\r\n# ==========================================\r\nclass PrintUIController(object):\r\n    def __init__(self, printer_list):\r\n        self.checkbox_map = {}\r\n        self.sheet_checkbox_map = {}\r\n        self.sorted_names = []\r\n        self.printable_items = []\r\n        \r\n        self.ui_data = {} # เก็บค่าสรุปตอนกดยืนยัน\r\n\r\n        self.window = XamlReader.Load(XmlReader.Create(StringReader(Config.XAML_UI)))\r\n\r\n        # Bind Controls\r\n        self.txtSearch = self.window.FindName(\"txtSearch\")\r\n        self.lbCategories = self.window.FindName(\"lbCategories\")\r\n        self.cbPrinter = self.window.FindName(\"cbPrinter\")\r\n        self.cbPrintSetting = self.window.FindName(\"cbPrintSetting\")\r\n        self.cbViewSet = self.window.FindName(\"cbViewSet\")\r\n        self.rbModeSet = self.window.FindName(\"rbModeSet\")\r\n        self.rbModeCustom = self.window.FindName(\"rbModeCustom\")\r\n        self.panelSetMode = self.window.FindName(\"panelSetMode\")\r\n        self.panelCustomMode = self.window.FindName(\"panelCustomMode\")\r\n        self.txtSheetSearch = self.window.FindName(\"txtSheetSearch\")\r\n        self.lbSheets = self.window.FindName(\"lbSheets\")\r\n        self.btnSelectAll = self.window.FindName(\"btnSelectAll\")\r\n        self.btnClearAll = self.window.FindName(\"btnClearAll\")\r\n        self.rbCombine = self.window.FindName(\"rbCombine\")\r\n        self.txtPath = self.window.FindName(\"txtPath\")\r\n        self.btnBrowse = self.window.FindName(\"btnBrowse\")\r\n        self.chkAutoRename = self.window.FindName(\"chkAutoRename\")\r\n        self.chkDoPrint = self.window.FindName(\"chkDoPrint\")\r\n        self.btnRun = self.window.FindName(\"btnRun\")\r\n\r\n        # Setup Printer List\r\n        self.cbPrinter.ItemsSource = printer_list\r\n        if Config.TARGET_PRINTER in printer_list: self.cbPrinter.SelectedItem = Config.TARGET_PRINTER\r\n        elif printer_list: self.cbPrinter.SelectedIndex = 0\r\n\r\n        # Events\r\n        self.txtSearch.TextChanged += self.on_search_changed\r\n        self.txtSheetSearch.TextChanged += self.on_sheet_search_changed\r\n        self.btnBrowse.Click += self.on_browse\r\n        self.btnRun.Click += self.on_submit\r\n        self.btnSelectAll.Click += self.on_select_all_sheets\r\n        self.btnClearAll.Click += self.on_clear_all_sheets\r\n        self.rbModeSet.Checked += self.on_mode_changed\r\n        self.rbModeCustom.Checked += self.on_mode_changed\r\n\r\n    def inject_revit_data(self, print_settings, view_sets, cat_names, printable_items):\r\n        self.sorted_names = sorted(cat_names.keys(), key=natural_sort_key)\r\n        self.printable_items = printable_items\r\n        self.cbPrintSetting.ItemsSource = print_settings\r\n        if print_settings: self.cbPrintSetting.SelectedIndex = 0\r\n        self.cbViewSet.ItemsSource = view_sets\r\n        if view_sets: self.cbViewSet.SelectedIndex = 0\r\n\r\n        self.refresh_list(\"\")\r\n        self.refresh_sheet_list(\"\")\r\n\r\n    def on_mode_changed(self, sender, e):\r\n        from System.Windows import Visibility\r\n        if self.rbModeCustom.IsChecked:\r\n            self.panelSetMode.Visibility = Visibility.Collapsed\r\n            self.panelCustomMode.Visibility = Visibility.Visible\r\n        else:\r\n            self.panelSetMode.Visibility = Visibility.Visible\r\n            self.panelCustomMode.Visibility = Visibility.Collapsed\r\n\r\n    def refresh_list(self, txt):\r\n        self.lbCategories.Items.Clear()\r\n        search = txt.lower()\r\n        for name in self.sorted_names:\r\n            if search in name.lower():\r\n                prev_checked = self.checkbox_map[name].IsChecked if name in self.checkbox_map else any(d_ex == name or d_ex in name.split(\"  >  \") for d_ex in Config.DEFAULT_EXCLUSIONS)\r\n                cb = CheckBox()\r\n                cb.Content, cb.IsChecked = name, prev_checked\r\n                self.checkbox_map[name] = cb\r\n                self.lbCategories.Items.Add(cb)\r\n\r\n    def on_search_changed(self, sender, e): self.refresh_list(self.txtSearch.Text)\r\n\r\n    def refresh_sheet_list(self, txt):\r\n        self.lbSheets.Items.Clear()\r\n        search = txt.lower()\r\n        for item in self.printable_items:\r\n            name = item[\"name\"]\r\n            if search in name.lower():\r\n                prev_checked = self.sheet_checkbox_map[name].IsChecked if name in self.sheet_checkbox_map else False\r\n                cb = CheckBox()\r\n                cb.Content, cb.IsChecked = name, prev_checked\r\n                self.sheet_checkbox_map[name] = cb\r\n                self.lbSheets.Items.Add(cb)\r\n\r\n    def on_sheet_search_changed(self, sender, e): self.refresh_sheet_list(self.txtSheetSearch.Text)\r\n    def on_select_all_sheets(self, sender, e):\r\n        for cb in self.sheet_checkbox_map.values(): cb.IsChecked = True\r\n    def on_clear_all_sheets(self, sender, e):\r\n        for cb in self.sheet_checkbox_map.values(): cb.IsChecked = False\r\n\r\n    def on_browse(self, sender, e):\r\n        dialog = FolderBrowserDialog()\r\n        dialog.Description = u\"เลือกโฟลเดอร์สำหรับบันทึกไฟล์ PDF\"\r\n        if dialog.ShowDialog() == DialogResult.OK: self.txtPath.Text = dialog.SelectedPath\r\n\r\n    def on_submit(self, sender, e):\r\n        self.ui_data = {\r\n            'excluded_names': [n for n, cb in self.checkbox_map.items() if cb.IsChecked],\r\n            'selected_view_ids': [item[\"id\"] for item in self.printable_items if item[\"name\"] in [n for n, cb in self.sheet_checkbox_map.items() if cb.IsChecked]],\r\n            'use_custom_mode': bool(self.rbModeCustom.IsChecked),\r\n            'printer': self.cbPrinter.SelectedItem,\r\n            'print_setting': self.cbPrintSetting.SelectedItem,\r\n            'view_set': self.cbViewSet.SelectedItem,\r\n            'is_combine': bool(self.rbCombine.IsChecked),\r\n            'out_path': self.txtPath.Text,\r\n            'do_print': bool(self.chkDoPrint.IsChecked),\r\n            'auto_rename': bool(self.chkAutoRename.IsChecked)\r\n        }\r\n        self.window.DialogResult = True\r\n        self.window.Close()\r\n\r\n# ==========================================\r\n# 4. Main Workflow (ตัวควบคุมหลัก)\r\n# ==========================================\r\ndef main_process():\r\n    if not Config.IS_ACTIVE:\r\n        return u\"Script is disabled.\"\r\n\r\n    # บังคับปิด Transaction ที่อาจค้างอยู่จาก Node อื่น\r\n    TransactionManager.Instance.ForceCloseTransaction()\r\n    \r\n    out_message = u\"UI ถูกยกเลิก\"\r\n    rename_map = {}\r\n\r\n    try:\r\n        # --- 1. Data Prep ---\r\n        revit_mgr = RevitDataManager(doc)\r\n        ps_list, ps_id_map = revit_mgr.get_print_settings()\r\n        vs_list, vs_id_map = revit_mgr.get_view_sheet_sets()\r\n        printable_items = revit_mgr.get_printable_items()\r\n        cat_names = revit_mgr.get_categories()\r\n        printers_list = PrintSystemManager.get_installed_printers()\r\n\r\n        # --- 2. Show UI ---\r\n        ui = PrintUIController(printers_list)\r\n        ui.inject_revit_data(ps_list, vs_list, cat_names, printable_items)\r\n\r\n        if ui.window.ShowDialog():\r\n            \r\n            # --- 3. EXECUTION WITH TRANSACTION GROUP ---\r\n            # ใช้ TransactionGroup เป็นเกราะป้องกัน เมื่อสั่ง Rollback ทุกอย่างในนี้จะคืนค่าทั้งหมด\r\n            tg = TransactionGroup(doc, \"MTC: Smart Print Process\")\r\n            tg.Start()\r\n\r\n            try:\r\n                # 3.1 เปลี่ยนสี\r\n                t_color = Transaction(doc, \"MTC: Temp Color\")\r\n                t_color.Start()\r\n                revit_mgr.change_colors_to_black(ui.ui_data['excluded_names'])\r\n                t_color.Commit()\r\n\r\n                # 3.2 สั่ง Print\r\n                if ui.ui_data['do_print']:\r\n                    t_print = Transaction(doc, \"MTC: Setup Print\")\r\n                    t_print.Start()\r\n                    rename_map = revit_mgr.apply_print_settings_and_submit(ui.ui_data, ps_id_map, vs_id_map)\r\n                    t_print.Commit()\r\n\r\n                    # 3.3 รอคิวปริ้น (ขณะที่ยังอยู่ใน TransactionGroup)\r\n                    spool_status = PrintSystemManager.wait_for_spooler(ui.ui_data['printer'])\r\n                    out_message = spool_status\r\n                else:\r\n                    out_message = u\"✅ เปลี่ยนสีเสร็จสิ้น (ไม่ได้สั่ง Print)\"\r\n\r\n            except Exception as inner_e:\r\n                out_message = u\"❌ Print Error: \" + str(inner_e)\r\n\r\n            finally:\r\n                # 3.4 พระเอกของงานนี้! ยกเลิกการกระทำทั้งหมดใน Revit (สีกลับมาเดิม, ลบ Temp Set)\r\n                tg.RollBack()\r\n\r\n            # --- 4. Auto-Rename & Move Files ---\r\n            if ui.ui_data.get('do_print') and not ui.ui_data.get('is_combine') and ui.ui_data.get('auto_rename') and rename_map:\r\n                out_message += u\"\\n⏳ กำลังรอไฟล์จาก PDF24 เพื่อเปลี่ยนชื่อและย้ายโฟลเดอร์...\"\r\n                rename_status = PrintSystemManager.watch_and_rename_files(rename_map, ui.ui_data['out_path'])\r\n                out_message += rename_status\r\n\r\n    except Exception as e:\r\n        out_message = u\"❌ System Error: \" + str(e)\r\n\r\n    return out_message\r\n\r\n# ==========================================\r\n# Run Script\r\n# ==========================================\r\nOUT = main_process()",
+      "Engine": "IronPython2",
+      "EngineName": "IronPython2",
+      "VariableInputPorts": true,
+      "Id": "aede56be1076423a8a0deb14faa55865",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "ecca1890252a44dcb044437bb00a51da",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "ac68ca554c934319b5cc6910ec734e0a",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 110.0,
+      "WatchHeight": 38.0,
+      "Id": "dcd80b0f8b8d4b8d8f2e3d7e701c0efc",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "6151fc0e068c44d7ae5395a04fad94d9",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "4b143431d55449db9b4eac26c3f13a31",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "ac68ca554c934319b5cc6910ec734e0a",
+      "End": "6151fc0e068c44d7ae5395a04fad94d9",
+      "Id": "4d4bdf27114e4035bcc92219f9048c91",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.19.3.6394",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "aede56be1076423a8a0deb14faa55865",
+        "Name": "เปลี่ยน Object และ Line Style เป็นสีดำ ยกเว้นสิ่งที่เลือกผ่าน UI",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -367.54612178924134,
+        "Y": 103.64850060994871
+      },
+      {
+        "Id": "dcd80b0f8b8d4b8d8f2e3d7e701c0efc",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 315.24624312011235,
+        "Y": 120.89752290184347
+      }
+    ],
+    "Annotations": [],
+    "X": 398.29225226289344,
+    "Y": 87.66569497036852,
+    "Zoom": 1.0802463108522491
+  }
+}

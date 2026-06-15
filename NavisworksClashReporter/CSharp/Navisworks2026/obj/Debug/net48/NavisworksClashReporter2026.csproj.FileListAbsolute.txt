@@ -1,0 +1,15 @@
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\bin\Debug\net48\NavisworksClashReporter.dll
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\bin\Debug\net48\NavisworksClashReporter.pdb
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\bin\Debug\net48\HtmlAgilityPack.dll
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter2026.csproj.AssemblyReference.cache
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\UI\MainWindow.baml
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\UI\MainWindow.g.cs
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter_MarkupCompile.cache
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter.g.resources
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter2026.GeneratedMSBuildEditorConfig.editorconfig
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter2026.AssemblyInfoInputs.cache
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter2026.AssemblyInfo.cs
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter2026.csproj.CoreCompileInputs.cache
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\Naviswor.233694AD.Up2Date
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter.dll
+G:\It Ex\Handover\BIM Tools\NavisworksClashReporter\CSharp\Navisworks2026\obj\Debug\net48\NavisworksClashReporter.pdb

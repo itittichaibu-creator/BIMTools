@@ -1,0 +1,236 @@
+<Window x:Class="NavisworksClashReporter.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MTC Clash Reporter" Height="700" Width="850"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#FFF0F0">
+    
+    <Window.Resources>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Background" Value="#FFE8E8"/>
+            <Setter Property="Foreground" Value="#4A4A4A"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="15,5"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="BorderBrush" Value="#FFC1C1"/>
+            <Setter Property="BorderThickness" Value="1,1,1,0"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#FF9E9E"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        
+        <!-- Headers -->
+        <Style x:Key="SectionHeaderStyle" TargetType="TextBlock">
+            <Setter Property="Background" Value="#FFE8E8"/>
+            <Setter Property="Foreground" Value="#4A4A4A"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        
+        <!-- Standard Texts -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#4A4A4A"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <!-- Container Border -->
+        <Style TargetType="Border" x:Key="CardBorderStyle">
+            <Setter Property="BorderBrush" Value="#FFC1C1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#FF9E9E"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF8080"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#FFC1C1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="0">
+            <!-- Tab 1: Settings -->
+            <TabItem Header="🔧 การตั้งค่าและอัปเดตข้อมูล">
+                <Grid Margin="10,20,10,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Mode Selection -->
+                    <Border Style="{StaticResource CardBorderStyle}" Grid.Row="0">
+                        <StackPanel>
+                            <TextBlock Text="โหมดการทำงาน (Mode Selection)" Style="{StaticResource SectionHeaderStyle}"/>
+                            <RadioButton x:Name="RbModeApi" Content="ดึงข้อมูลจากโมเดลปัจจุบันผ่าน Navisworks API (เร็วที่สุด)" IsChecked="True" Checked="RbMode_Checked" Margin="0,0,0,10" FontWeight="Bold" Foreground="#4A4A4A"/>
+                            <RadioButton x:Name="RbModeXml" Content="นำเข้าจากไฟล์ XML และ โฟลเดอร์รูป HTML (สำหรับโปรเจกต์อื่น/ออฟไลน์)" Checked="RbMode_Checked" Foreground="#4A4A4A"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Excel Section -->
+                    <Border Style="{StaticResource CardBorderStyle}" Grid.Row="1">
+                        <StackPanel>
+                            <TextBlock Text="1. ตั้งค่าไฟล์ Excel" Style="{StaticResource SectionHeaderStyle}"/>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="ไฟล์เป้าหมาย:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox x:Name="TxtExcelPath" Grid.Row="0" Grid.Column="1" Margin="0,0,10,10" IsReadOnly="True" Foreground="#4A4A4A" Text="ยังไม่ได้เลือกไฟล์..."/>
+                                <Button Content="Browse Excel" Grid.Row="0" Grid.Column="2" Width="100" Margin="0,0,0,10" Click="BtnBrowseExcel_Click"/>
+
+                                <TextBlock Text="Sheet เป้าหมาย:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbSheets" Grid.Row="1" Grid.Column="1" Margin="0,0,10,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- XML/HTML Section -->
+                    <Border x:Name="GrpXmlHtml" Style="{StaticResource CardBorderStyle}" Grid.Row="2" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="2. ตั้งค่าไฟล์นำเข้า (โหมด XML/HTML เท่านั้น)" Style="{StaticResource SectionHeaderStyle}"/>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="ไฟล์ XML:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBox x:Name="TxtXmlPath" Grid.Row="0" Grid.Column="1" Margin="0,0,10,10" IsReadOnly="True" Foreground="#4A4A4A" Text="ยังไม่ได้เลือกไฟล์..."/>
+                                <Button Content="Browse XML" Grid.Row="0" Grid.Column="2" Width="100" Margin="0,0,0,10" Click="BtnBrowseXml_Click"/>
+
+                                <TextBlock Text="โฟลเดอร์ HTML:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"/>
+                                <TextBox x:Name="TxtHtmlFolder" Grid.Row="1" Grid.Column="1" Margin="0,0,10,0" IsReadOnly="True" Foreground="#4A4A4A" Text="ยังไม่ได้เลือกโฟลเดอร์..."/>
+                                <Button Content="Browse Folder" Grid.Row="1" Grid.Column="2" Width="100" Click="BtnBrowseHtml_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Building Selection -->
+                    <Border Style="{StaticResource CardBorderStyle}" Grid.Row="3">
+                        <StackPanel>
+                            <TextBlock Text="3. เลือกระบุอาคาร (Building)" Style="{StaticResource SectionHeaderStyle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="CmbBuildings" Grid.Column="0" Margin="0,0,10,0"/>
+                                <Button Content="โหลดข้อมูลตึก" Grid.Column="1" Width="100" Click="BtnRefreshBuildings_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Status -->
+                    <TextBlock x:Name="TxtStatus" Grid.Row="5" Text="รอคำสั่ง..." Foreground="#FF8080" VerticalAlignment="Bottom" Margin="0,0,0,10" FontWeight="Bold" FontSize="14"/>
+
+                    <!-- Action Button -->
+                    <Button x:Name="BtnRun" Grid.Row="6" Content="เริ่มอัปเดตข้อมูลลง Excel" Height="45" FontSize="16" Click="BtnRun_Click"/>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 2: Manual -->
+            <TabItem Header="📖 คู่มือการใช้งาน">
+                <ScrollViewer Margin="10,20,10,10" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="คู่มือและสรุปการทำงาน Navisworks Clash Reporter" FontSize="20" FontWeight="Bold" Foreground="#FF8080" Margin="0,0,0,20" HorizontalAlignment="Center"/>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="🚀 โหมด 1: แบบดึงข้อมูลโดยตรง (API Mode)" Style="{StaticResource SectionHeaderStyle}"/>
+                                <TextBlock Text="1. เปิดโมเดลงานในโปรแกรม Navisworks" Margin="0,5,0,0"/>
+                                <TextBlock Text="2. เปิดโปรแกรม ปลั๊กอิน MTC Clash Reporter (จากแท็บ Ribbon)" Margin="0,5,0,0"/>
+                                <TextBlock Text="3. เลือก ไฟล์ Excel ต้นฉบับ และ Sheet ที่ต้องการนำข้อมูลไปใส่" Margin="0,5,0,0"/>
+                                <TextBlock Text="4. ที่หัวข้อ 3 ให้เลือก ชื่ออาคาร (Building) ที่ต้องการดึงข้อมูล" Margin="0,5,0,0"/>
+                                <TextBlock Text="5. กดปุ่ม เริ่มอัปเดตข้อมูลลง Excel" Margin="0,5,0,15"/>
+                                <Border Background="#FFE8E8" CornerRadius="4" Padding="10">
+                                    <TextBlock Text="หมายเหตุระหว่างการรัน: หน้าจอโมเดลจะมีการกะพริบและหมุนกล้องไปมาอัตโนมัติ (เพื่อถ่ายรูป) กรุณารอสักครู่จนกว่าจะมีข้อความแจ้งเตือนว่าเสร็จสมบูรณ์" Foreground="#FF9E9E" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="📁 โหมด 2: แบบใช้ไฟล์ส่งออก (XML/HTML Mode)" Style="{StaticResource SectionHeaderStyle}"/>
+                                <TextBlock Text="1. ทำการสั่ง Export Clash Report ออกมาจาก Navisworks ให้อยู่ในรูปแบบ XML" Margin="0,5,0,0"/>
+                                <TextBlock Text="2. ทำการสั่ง Export Clash Report ออกมาจาก Navisworks อีกครั้งให้อยู่ในรูปแบบ HTML (Tabular)" Margin="0,5,0,0"/>
+                                <TextBlock Text="3. เปิดโปรแกรม ปลั๊กอิน MTC Clash Reporter และเลือกโหมด ใช้ไฟล์ XML/HTML" Margin="0,5,0,0"/>
+                                <TextBlock Text="4. กดปุ่ม Browse เพื่อเลือกไฟล์ XML, โฟลเดอร์ที่เก็บไฟล์ HTML และไฟล์ Excel ที่ต้องการอัปเดต" Margin="0,5,0,0"/>
+                                <TextBlock Text="5. กด โหลดข้อมูลตึก เพื่อให้โปรแกรมอ่านรายชื่อตึกจากไฟล์ XML แล้วเลือก อาคาร ที่ต้องการ" Margin="0,5,0,0"/>
+                                <TextBlock Text="6. กดปุ่ม เริ่มอัปเดตข้อมูลลง Excel และรอโปรแกรมประมวลผลจนเสร็จ" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="🧠 สรุป Logic การประเมินสถานะ" Style="{StaticResource SectionHeaderStyle}"/>
+                                <TextBlock Text="• สถานะ Pending: จะถูกข้าม ไม่โดนเขียนทับ ปล่อยให้ User เข้าไปตรวจสอบเอง" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="• โฟลเดอร์ RESOLVED: View ทั้งหมดที่อยู่ในโฟลเดอร์นี้จะถูกมาร์คเป็นสถานะแก้ไขแล้วทันที" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="• วันที่ล่าสุด (Max Date): ถ้าเป็น View ใหม่ของรอบนั้น จะได้รับสถานะ NEW" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="• วันที่เก่า: ถ้าไม่ใช่รอบล่าสุด หรือไม่มีวันที่ จะได้รับสถานะ ACTIVE" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="• หมวดหมู่ View: ขึ้นต้นด้วย C = CLASH CHECK, V = VISUAL CHECK, ที่เหลือ = ETC" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Copyright Footer -->
+        <TextBlock Grid.Row="1" Text="© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD" HorizontalAlignment="Center" Foreground="#FF9E9E" FontSize="10" FontWeight="SemiBold" Margin="0,10,0,0"/>
+    </Grid>
+</Window>

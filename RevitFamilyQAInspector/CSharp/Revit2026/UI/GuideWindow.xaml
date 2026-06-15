@@ -1,0 +1,32 @@
+<Window x:Class="RevitFamilyQAInspector.UI.GuideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="คู่มือการใช้งาน (User Manual)" Height="600" Width="700"
+        WindowStartupLocation="CenterScreen" Background="#FFF0F0">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <TextBlock Text="คู่มือการใช้งานโหมดต่างๆ" FontWeight="Bold" FontSize="18" Foreground="#4A4A4A" Margin="0,0,0,10"/>
+        
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,15,0">
+                <TextBlock Text="Mode 1 &amp; 2: Grouped Table (ดึงทุก Type และแยกบรรทัด)" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A"/>
+                <TextBlock Text="เหมาะสำหรับ Family ที่มีหลาย Type และต้องการแยกคุณสมบัติของแต่ละ Type ให้อยู่คนละบรรทัดตาราง" TextWrapping="Wrap" Margin="0,5,0,15"/>
+                
+                <TextBlock Text="Mode 3 &amp; 4: Unified Table (เฉพาะ 3D Family - บรรทัดเดียว)" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A"/>
+                <TextBlock Text="เหมาะสำหรับทำรายการสรุป (Schedule) ที่ไม่ต้องแสดง Type Name ทุกรายการของ Family จะถูกจับรวมเป็นบรรทัดเดียว" TextWrapping="Wrap" Margin="0,5,0,15"/>
+            </StackPanel>
+        </ScrollViewer>
+        
+        <Border Grid.Row="2" Background="#FFF0F0" BorderBrush="#FFC1C1" BorderThickness="0,1,0,0" Padding="15,10,15,0" Margin="0,10,0,0">
+            <Grid>
+                <TextBlock Text="© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD" Foreground="#FF9E9E" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                <Button x:Name="btnClose" Content="CLOSE" Width="120" Height="35" Background="#FF9E9E" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" Click="btnClose_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

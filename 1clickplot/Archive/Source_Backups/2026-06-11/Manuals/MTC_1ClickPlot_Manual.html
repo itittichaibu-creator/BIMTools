@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือและสรุปการทำงาน MTC 1ClickPlot Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --bg: #f3f4f6;
+            --surface: rgba(255, 255, 255, 0.85);
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #e5e7eb;
+            --icon-revit: #0284c7;
+            --icon-navisworks: #16a34a;
+            --icon-dynamo: #7e22ce;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(to right, #f472b6, #fb7185, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--primary-hover);
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.1), 0 2px 4px -1px rgba(236, 72, 153, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(236, 72, 153, 0.15), 0 4px 6px -2px rgba(236, 72, 153, 0.05);
+            border-color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            background-color: rgba(236, 72, 153, 0.1);
+            color: var(--primary-hover);
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .badge-success { background-color: rgba(16, 185, 129, 0.15); color: #059669; border-color: rgba(16, 185, 129, 0.4); }
+        .badge-warning { background-color: rgba(245, 158, 11, 0.15); color: #d97706; border-color: rgba(245, 158, 11, 0.4); }
+        .badge-danger { background-color: rgba(239, 68, 68, 0.15); color: #dc2626; border-color: rgba(239, 68, 68, 0.4); }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+        }
+
+        li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+            line-height: 1;
+            top: -2px;
+        }
+
+        strong {
+            color: var(--primary-hover);
+        }
+
+        .code-block {
+            background-color: #FFE8E8;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            color: #d9534f;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+            display: block;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>คู่มือการใช้งาน & สรุป Logic</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">MTC 1ClickPlot Pro (Revit C# Add-in, Dynamo Python)</p>
+        </header>
+
+        <section>
+            <h2>1. สรุปฟีเจอร์เด่นและการทำงาน (Core Logic)</h2>
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">โปรเจกต์นี้เป็น Add-in สำหรับ Autodesk Revit ทำหน้าที่จัดการการพิมพ์แบบ (Plot) ออกเป็น PDF แบบอัตโนมัติ โดยมีจุดเด่นคือ:</p>
+            
+            <div class="card">
+                <h3><span class="badge">1</span> การแปลงสีชั่วคราว (Temporary Black & White)</h3>
+                <ul>
+                    <li>โปรแกรมจะเข้าถึง Object Styles ของโปรเจกต์ และ <strong>เปลี่ยนสีเส้นทั้งหมดให้กลายเป็นสีดำชั่วคราว</strong> เมื่อสั่ง Print</li>
+                    <li>เมื่อทำการพิมพ์เสร็จสิ้น โปรแกรมจะ <strong>คืนค่าสีเดิม (Revert)</strong> ให้โมเดลกลับสู่สภาพปกติอัตโนมัติ</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><span class="badge badge-warning">2</span> ตรวจจับคิวพิมพ์อัตโนมัติ (Spooler Detection)</h3>
+                <ul>
+                    <li>โปรแกรมสามารถ <strong>ตรวจจับคิวพิมพ์จาก Windows Spooler</strong> เพื่อตรวจสอบว่าไฟล์ถูกส่งไปที่เครื่องพิมพ์จำลอง (PDF Printer) จนเสร็จสมบูรณ์หรือยัง เพื่อป้องกันปัญหาสั่งพิมพ์ซ้อนหรือไฟล์ไม่สมบูรณ์</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><span class="badge badge-success">3</span> ระบบ Auto-Rename & Move</h3>
+                <ul>
+                    <li><strong>ตรรกะการตั้งชื่อ (Rename Logic):</strong> โปรแกรมจะดึงค่า <strong>Sheet Number</strong> (หมายเลขแผ่นแบบ) ของแต่ละ Sheet ใน Revit มาใช้เป็นชื่อไฟล์ 
+                    โดยจะตัดตัวอักษรพิเศษที่ไม่สามารถตั้งชื่อไฟล์ได้ออก <code>\ / * ? : " < > |</code> อัตโนมัติ</li>
+                    <li><strong>การทำงาน:</strong> โปรแกรมจะค้นหาไฟล์ใน Temp Folder ที่มีคำตรงกับ Sheet Number แล้วทำการเปลี่ยนชื่อเป็น <code>{Sheet Number}.pdf</code> 
+                    จากนั้นจะ <strong>ย้ายไฟล์ไปยังโฟลเดอร์ปลายทาง (Output Directory)</strong> ที่ผู้ใช้งานเลือกไว้ให้แบบอัตโนมัติ</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. วิธีการใช้งานสำหรับ User (User Workflow)</h2>
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">ขั้นตอนตั้งแต่เปิดหน้าต่าง UI จนไปถึงได้ไฟล์ PDF ออกมา มีลำดับดังนี้:</p>
+            
+            <div class="card" style="border-color: rgba(236, 72, 153, 0.3);">
+                <div class="flex-row"><div class="step-number">1</div><span>เปิด Revit เปิดโปรเจกต์ และคลิกปุ่ม <strong>MTC 1ClickPlot</strong> บนแถบเมนู Add-in</span></div>
+                <div class="flex-row"><div class="step-number">2</div><span><strong>เลือกหมวดหมู่ที่ต้องการยกเว้น:</strong> ติ๊กเลือก Object Styles (เช่น Revision Clouds) ที่ <strong>ไม่ต้องการ</strong> ให้เปลี่ยนเป็นสีดำ</span></div>
+                <div class="flex-row"><div class="step-number">3</div><span><strong>เลือกเครื่องพิมพ์และตั้งค่า:</strong> เลือก Printer เป็น <code>PDF24</code> และเลือก Print Settings ตามต้องการ</span></div>
+                <div class="flex-row"><div class="step-number">4</div><span><strong>เลือก View / Sheet:</strong>
+                    <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                        <li>เลือกจาก <em>View/Sheet Set</em> ที่เซฟไว้ในโปรเจกต์ หรือ...</li>
+                        <li>เลือก <em>Custom Select</em> เพื่อติ๊กเลือก Sheet ที่ต้องการพิมพ์ด้วยตัวเองแบบรายแผ่น</li>
+                    </ul>
+                </span></div>
+                <div class="flex-row"><div class="step-number">5</div><span><strong>ตั้งค่า Output:</strong> 
+                    <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                        <li>ติ๊กเลือก <em>"รวมเป็นไฟล์เดียว (Combine)"</em> หากต้องการ PDF ไฟล์เดียว</li>
+                        <li>ติ๊กเลือก <em>"เปลี่ยนชื่อไฟล์อัตโนมัติ (Auto-Rename)"</em> หากต้องการแยกแผ่นและเปลี่ยนชื่อตาม Sheet Number</li>
+                    </ul>
+                </span></div>
+                <div class="flex-row"><div class="step-number">6</div><span><strong>เลือกโฟลเดอร์ปลายทาง:</strong> กด Browse เพื่อเลือกโฟลเดอร์ Output ว่าอยากให้ไฟล์ไปเซฟที่ไหน</span></div>
+                <div class="flex-row"><div class="step-number">7</div><span>กดปุ่ม <strong>RUN PROCESS</strong> (โปรแกรมจะเปลี่ยนสี -> สั่ง Print -> รอไฟล์ -> เปลี่ยนชื่อ/ย้ายไฟล์ -> และคืนค่าสีเดิม)</span></div>
+                
+                <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1.5rem; border: 1px solid rgba(16, 185, 129, 0.3);">
+                    <strong style="color: #059669;">📂 ผลลัพธ์ไฟล์ (Output Location):</strong><br>
+                    <span style="color: var(--text-main);">
+                    - หากรวมไฟล์ (Combine): จะได้ไฟล์ <code>Combined_Print.pdf</code> ไปโผล่ที่โฟลเดอร์ปลายทางที่คุณเลือกทันที<br>
+                    - หากแยกไฟล์ (Auto-Rename): ไฟล์ทั้งหมดจะไปโผล่ในโฟลเดอร์ปลายทางที่เลือก โดยแยกเป็นแผ่นๆ ชื่อไฟล์คือ <code>{Sheet Number}.pdf</code>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>2.5 วิธีการใช้งานสำหรับเวอร์ชัน Python (Dynamo)</h2>
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">สำหรับผู้ที่ใช้งานผ่านระบบ Dynamo จะมีขั้นตอนที่แตกต่างจากการใช้ Add-in เล็กน้อย:</p>
+            
+            <div class="card" style="border-color: rgba(236, 72, 153, 0.3);">
+                <h3><span class="badge badge-success">A</span> กรณีรันผ่าน Dynamo</h3>
+                <div class="flex-row"><div class="step-number">1</div><span>เปิดโปรแกรม Dynamo จากแถบ Manage ใน Revit</span></div>
+                <div class="flex-row"><div class="step-number">2</div><span>วางโหนด <code>Python Script</code> และคัดลอกโค้ดไปใส่ <em>(ไม่ต้องต่อสาย Input ใดๆ ทั้งสิ้น)</em></span></div>
+                <div class="flex-row"><div class="step-number">3</div><span>กดปุ่ม <strong>Run</strong> มุมซ้ายล่าง หน้าต่าง UI จะเด้งขึ้นมาให้ใช้งานเหมือนปกติ</span></div>
+
+            </div>
+        </section>
+
+        <section>
+            <h2>3. การตั้งค่า PDF24 (PDF24 Configuration)</h2>
+            <div class="card" style="border-color: rgba(245, 158, 11, 0.5);">
+                <p style="color: var(--text-main); margin-top: 0; margin-bottom: 1rem;">เพื่อให้ปลั๊กอินทำงานแบบเงียบๆ ไม่ต้องมานั่งกด Save เองทุกแผ่น ให้ตั้งค่า PDF24 ดังนี้:</p>
+                <div class="flex-row"><div class="step-number">1</div><span>เปิดโปรแกรม <strong>PDF24 Settings</strong> (ไอคอนรูปฟันเฟือง)</span></div>
+                <div class="flex-row"><div class="step-number">2</div><span>ไปที่เมนู <strong>PDF Printer</strong> (เครื่องพิมพ์ PDF)</span></div>
+                <div class="flex-row"><div class="step-number">3</div><span>เปิดใช้งานระบบบันทึกอัตโนมัติ <strong>(Auto-Save / บันทึกไฟล์อัตโนมัติ)</strong></span></div>
+                <div class="flex-row"><div class="step-number">4</div><span>ตั้งค่าโฟลเดอร์ปลายทาง (Directory) ให้เป็น: <code class="code-block" style="margin-top: 0.5rem; display: inline-block;">C:\Revit_PDF_Temp</code></span></div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;"><em>*จำเป็นต้องตั้งค่าให้ตรงกับ Config ในโค้ด เพื่อให้ปลั๊กอินไปดักจับไฟล์และเปลี่ยนชื่อได้อย่างถูกต้อง</em></p>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. วิธีนำไฟล์ไปติดตั้ง (Deployment)</h2>
+            
+            <div class="card" style="border-color: var(--border);">
+                <div class="flex-row">
+                    <div style="font-size: 2rem; margin-right: 1rem;">🚀</div>
+                    <h3 style="margin: 0; color: var(--primary-hover);">วิธีนำไปติดตั้งลงเครื่องผู้ใช้งาน</h3>
+                </div>
+                <p style="color: var(--text-main); margin-top: 1rem; margin-bottom: 1.5rem;">ปลั๊กอินนี้จะมีไฟล์ที่จำเป็นสำหรับการทำงานอยู่ 2 ไฟล์ด้วยกัน ให้นำไปติดตั้งตามขั้นตอนดังนี้:</p>
+                
+                <div class="flex-row"><div class="step-number">1</div><span>เตรียมไฟล์ <strong><code>MTC_1ClickPlot.dll</code></strong> (ตัวโปรแกรมหลัก)</span></div>
+                <div class="flex-row"><div class="step-number">2</div><span>เตรียมไฟล์ <strong><code>MTC_1ClickPlot.addin</code></strong> (ไฟล์สำหรับบอกให้ Revit รู้จักปลั๊กอิน)</span></div>
+                <div class="flex-row"><div class="step-number">3</div><span>นำไฟล์ทั้ง 2 อันนี้ไปวางไว้ด้วยกันที่โฟลเดอร์:<br><code class="code-block" style="margin-top: 0.5rem; display: inline-block;">C:\Users\Username\AppData\Roaming\Autodesk\Revit\Addins\2024\</code></span></div>
+                <div class="flex-row"><div class="step-number">4</div><span>เปิดโปรแกรม <strong>Revit 2024</strong> ขึ้นมา โปรแกรมจะทำการโหลด Add-in ให้พร้อมใช้งานในแถบเมนูทันที</span></div>
+
+                <div style="background: rgba(236, 72, 153, 0.15); padding: 1rem; border-radius: 8px; margin-top: 1.5rem; border: 1px solid rgba(236, 72, 153, 0.4);">
+                    <strong style="color: var(--primary-hover);">💡 เคล็ดลับการอัปเดตสำหรับ User เดิม:</strong><br>
+                    <span style="color: var(--text-main);">หากเคยติดตั้งไปแล้วและได้รับไฟล์ปลั๊กอินเวอร์ชันใหม่มา ไม่จำเป็นต้องยุ่งกับไฟล์ <code>.addin</code> อีกต่อไป ให้ปิดโปรแกรม Revit แล้วนำไฟล์ <code>.dll</code> ตัวใหม่ไปวางทับไฟล์เดิมได้เลย</span>
+                </div>
+            </div>
+        </section>
+        
+                
+    </div>
+
+        
+    <section class="mb-12" id="installation-guide">
+        <h2 class="section-title" style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">🔧 คู่มือการติดตั้ง (Installation Guide)</h2>
+    
+        <div class="card" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid var(--icon-revit);">
+            <h3 style="color: var(--icon-revit); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">💻 สำหรับเวอร์ชัน C# Add-in</h3>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ 1clickplot\CSharp\[Revit Version]):</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li><strong>ไฟล์ DLL:</strong> <code>Output\MTC_1ClickPlot\MTC_1ClickPlot.dll</code></li>
+                <li><strong>ไฟล์ Addin:</strong> <code>Output\MTC_1ClickPlot.addin</code></li>
+            </ul>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้ง:</p>
+            <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li>นำไฟล์ทั้งสอง (DLL และ Addin) ไปวางไว้ที่: <br><code style="background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 4px;">%AppData%\Autodesk\Revit\Addins\[Revit Version]\</code></li>
+                <li>ตัวอย่างเช่น: <code style="background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 4px;">C:\Users\Username\AppData\Roaming\Autodesk\Revit\Addins\[Revit Version]\</code></li>
+                <li>เปิดโปรแกรม Revit ขึ้นมา จะมีหน้าต่างแจ้งเตือน Security ให้กด <strong>Always Load</strong></li>
+            </ol>
+        </div>
+        
+        <div class="card" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid var(--icon-dynamo);">
+            <h3 style="color: var(--icon-dynamo); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">🐍 สำหรับเวอร์ชัน Python (ใช้งานผ่าน Dynamo Node)</h3>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ 1clickplot\Python\[Revit Version]):</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li><strong>ไฟล์ Python:</strong> <code>mtc_1clickplot_rXX.py</code></li>
+            </ul>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้ง:</p>
+            <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li>เปิดโปรแกรม Revit และเข้าไปที่แท็บ Manage > <strong>Dynamo</strong></li>
+                <li>สร้างไฟล์ใหม่ (New) หรือเปิด Script เดิมที่มีอยู่</li>
+                <li>ค้นหา Node ที่ชื่อว่า <strong>Python Script</strong> และลากลงมาบน Workspace</li>
+                <li>ดับเบิ้ลคลิกที่ Node เพื่อเปิดหน้าต่างแก้ไข Code</li>
+                <li>เปิดไฟล์ <code>mtc_1clickplot_rXX.py</code> ด้วยโปรแกรม Notepad แล้วคัดลอก (Copy) โค้ดทั้งหมดมาวางทับในหน้าต่าง Python Script ของ Dynamo</li>
+                <li>กด <strong>Save Changes</strong> และสามารถกด <strong>Run</strong> เพื่อใช้งานได้ทันที</li>
+            </ol>
+        </div>
+        </section>
+    <div style="background-color: #fff3cd; border: 1px solid #ffe69c; border-radius: 6px; padding: 1rem;">
+        <p style="margin-bottom: 0.5rem; font-weight: 600; color: #856404; display: flex; align-items: center;">
+            <span style="font-size: 1.2rem; margin-right: 0.5rem;">🛑</span> ข้อควรระวังและข้อจำกัดของระบบ:
+        </p>
+        <ul style="margin-bottom: 0; padding-left: 1.5rem; color: #664d03; line-height: 1.6; font-size: 0.95rem;">
+            <li><strong>Revit 2025 ขึ้นไป (Python Engine):</strong> Dynamo เวอร์ชันใหม่จะบังคับใช้ CPython 3 ซึ่งอาจทำให้โค้ดส่วน UI บางตัวมีปัญหา หากรันแล้วเกิด Error ให้ตรวจสอบการตั้งค่า Engine ในโหนด Python Script</li>
+            <li><strong>หน้าต่างค้าง (UI Freeze):</strong> การกดปุ่ม "Browse..." เพื่อเลือกโฟลเดอร์ หน้าต่างย่อยอาจเด้งไปซ่อนอยู่ด้านหลังหน้าต่าง Revit หลัก หากคลิกโปรแกรมไม่ได้ ให้ลองกด <code>Alt + Tab</code> เพื่อหาหน้าต่างที่ซ่อนอยู่</li>
+            <li><strong>การชนกันของ Transaction:</strong> สคริปต์นี้ใช้ระบบ Rollback (คืนค่าสีอัตโนมัติ) กรุณาตรวจสอบให้แน่ใจว่าไม่มี Dynamo Node ตัวอื่นกำลังรันคำสั่งแก้ไขโมเดลค้างไว้พร้อมกัน</li>
+        </ul>
+    </div>
+</div>
+
+<footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+            <p style="color: black; font-weight: bold; font-size: 1rem;">&copy; METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</p>
+        </footer>
+    </body>
+
+    
+</html>

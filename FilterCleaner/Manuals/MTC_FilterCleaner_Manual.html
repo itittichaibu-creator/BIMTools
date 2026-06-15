@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือการใช้งาน MTC Filter Cleaner Tools</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --bg: #f3f4f6;
+            --surface: rgba(255, 255, 255, 0.85);
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #e5e7eb;
+            --icon-revit: #0284c7;
+            --icon-navisworks: #16a34a;
+            --icon-dynamo: #7e22ce;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(to right, #f472b6, #fb7185, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--primary-hover);
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.1), 0 2px 4px -1px rgba(236, 72, 153, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(236, 72, 153, 0.15), 0 4px 6px -2px rgba(236, 72, 153, 0.05);
+            border-color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            background-color: rgba(236, 72, 153, 0.1);
+            color: var(--primary-hover);
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .badge-success { background-color: rgba(16, 185, 129, 0.15); color: #059669; border-color: rgba(16, 185, 129, 0.4); }
+        .badge-warning { background-color: rgba(245, 158, 11, 0.15); color: #d97706; border-color: rgba(245, 158, 11, 0.4); }
+        .badge-danger { background-color: rgba(239, 68, 68, 0.15); color: #dc2626; border-color: rgba(239, 68, 68, 0.4); }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+        }
+
+        li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+            line-height: 1;
+            top: -2px;
+        }
+
+        strong {
+            color: var(--primary-hover);
+        }
+
+        .code-block {
+            background-color: #FFE8E8;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            color: #d9534f;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+            display: block;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.75rem;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>คู่มือการใช้งาน MTC Filter Cleaner</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">สคริปต์ UI คัดกรองข้อมูลก่อนการลบ (Dynamo for Revit)</p>
+        </header>
+
+        <section>
+            <h2>1. ภาพรวมการทำงาน (Overview)</h2>
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">สคริปต์นี้ทำหน้าที่เป็น <strong>"หน้าต่าง UI คัดกรอง (Filter) ก่อนทำการลบ"</strong> ช่วยให้ผู้ใช้งานสามารถเลือก Element (เช่น View Filters, Views, หรือ Elements อื่นๆ) ที่ต้องการลบทิ้งได้อย่างปลอดภัย และป้องกันข้อผิดพลาดร้ายแรง (Error/Crash) ใน Dynamo</p>
+        </section>
+
+        <section>
+            <h2>2. วิธีการนำไปต่อโหนดใน Dynamo (Inputs & Output)</h2>
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">การตั้งค่าและเชื่อมต่อสายสัญญาณใน Dynamo มีขั้นตอนดังนี้:</p>
+            
+            <div class="card">
+                <h3><span class="badge badge-warning">IN</span> ขาเข้า (Inputs)</h3>
+                <div class="flex-row"><div class="step-number">1</div><div><strong>IN[0] - List of Elements:</strong> โยงรายชื่อ Element ทั้งหมดที่คุณต้องการคัดกรองเข้ามา <em>(เช่น ใช้โหนด <code>All Elements of Category</code> ดึงข้อมูล Parameter Filter Element มาเสียบ)</em></div></div>
+                <div class="flex-row"><div class="step-number">2</div><div><strong>IN[1] - Boolean (True/False):</strong> นำโหนด <code>Boolean</code> มาต่อเพื่อใช้เป็นสวิตช์เปิด/ปิด<br>
+                    <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                        <li><strong>True:</strong> สคริปต์ทำงานและแสดงหน้าต่าง UI ขึ้นมา</li>
+                        <li><strong>False:</strong> สคริปต์ข้ามการทำงาน และส่งค่าเป็นลิสต์ว่าง <code>[]</code> ทันที</li>
+                    </ul>
+                </div></div>
+            </div>
+
+            <div class="card">
+                <h3><span class="badge badge-success">OUT</span> ขาออก (Output)</h3>
+                <ul>
+                    <li>สคริปต์จะส่งออก <strong>เฉพาะรายการที่คุณติ๊กเลือกในหน้าต่าง UI เท่านั้น</strong></li>
+                    <li>นำสายสัญญาณจากพอร์ต OUT นี้ไปต่อเข้ากับโหนดที่ทำหน้าที่ลบข้อมูล (เช่น <code>Tool.Eraser</code> หรือ <code>Element.Delete</code>)</li>
+                </ul>
+                <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem; border: 1px solid rgba(239, 68, 68, 0.3);">
+                    <strong style="color: #dc2626;">🛡️ ระบบป้องกันความปลอดภัย:</strong><br>
+                    <span style="color: var(--text-main);">หากผู้ใช้กดยกเลิก ปิดหน้าต่าง หรือกดปุ่มกากบาทหนี ระบบจะฉลาดพอที่จะส่งค่าออกแบบ Empty List <code>[]</code> เพื่อป้องกันไม่ให้โหนดลบด้านหลังไปเผลอลบข้อมูลทั้งหมดโดยไม่ตั้งใจ</span>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. วิธีการใช้งานหน้าต่าง UI (UI Usage)</h2>
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">เมื่อตั้งค่า <code>IN[1] = True</code> และกดรัน หน้าต่าง <strong>Element Delete Selector</strong> จะแสดงขึ้นมา:</p>
+            
+            <div class="card" style="border-color: rgba(236, 72, 153, 0.3);">
+                <div class="flex-row"><div class="step-number">1</div><div><strong>ช่องค้นหาอัจฉริยะ (Search Box):</strong> พิมพ์คีย์เวิร์ดเพื่อค้นหารายชื่อได้อย่างรวดเร็ว <em>(เช่น พิมพ์ "STR_" เพื่อกรองหาเฉพาะฟิลเตอร์โครงสร้าง)</em></div></div>
+                <div class="flex-row"><div class="step-number">2</div><div><strong>การคลิกเลือก (Multi-Selection):</strong> 
+                    <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+                        <li>ติ๊กเลือกที่กล่อง Checkbox ทีละรายการ</li>
+                        <li><strong>ทริคพิเศษ:</strong> ลากเมาส์คลุม (หรือกด <code>Shift</code>/<code>Ctrl</code> ค้างไว้) เพื่อไฮไลท์หลายๆ บรรทัด แล้วคลิก Checkbox ครั้งเดียว รายการที่ไฮไลท์จะถูกเลือกทั้งหมด</li>
+                        <li>ใช้ปุ่ม <code>Select All</code> หรือ <code>Select None</code> เพื่อความรวดเร็ว</li>
+                    </ul>
+                </div></div>
+                <div class="flex-row"><div class="step-number">3</div><div><strong>ยืนยันการลบ:</strong> กดปุ่มสีชมพู <strong>CONFIRM DELETE (OUT TO LIST)</strong> ข้อมูลจะถูกส่งไปลบต่อทันที</div></div>
+            </div>
+        </section>
+
+        <section>
+            <h2>4. ประโยชน์และการประยุกต์ใช้ (Benefits)</h2>
+            <div class="card" style="border-color: rgba(16, 185, 129, 0.5);">
+                <ul>
+                    <li><strong>Safe Delete Mechanism:</strong> ป้องกันการเผลอลบผิดพลาด บังคับให้ผู้ใช้ต้องตรวจสอบก่อนลบเสมอ</li>
+                    <li><strong>Anti-Crash System:</strong> จัดการข้อมูลที่ชื่อซ้ำกัน (Duplicate Name) ด้วยการแนบ Element ID ท้ายชื่ออัตโนมัติ ทำให้ Dictionary ไม่พัง และดัก Error ได้สมบูรณ์</li>
+                    <li><strong>Natural Sort:</strong> การเรียงลำดับชื่อตัวเลขที่เป็นธรรมชาติ (1, 2, 10, 11) ไม่ใช่เรียงแบบคอมพิวเตอร์ ทำให้อ่านง่าย</li>
+                    <li><strong>การนำไปต่อยอด:</strong> สามารถนำไปใช้คัดกรอง <em>ลบ Sheet ที่ไม่ได้ใช้</em> หรือ <em>ลบ View ที่ว่างเปล่า</em> ได้ เพียงแค่เปลี่ยนข้อมูลที่จะส่งเข้ามาใน IN[0]</li>
+                </ul>
+            </div>
+        </section>
+
+        
+    <section class="mb-12" id="installation-guide">
+        <h2 class="section-title" style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">🔧 คู่มือการติดตั้ง (Installation Guide)</h2>
+    
+        <div class="card" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid var(--icon-dynamo);">
+            <h3 style="color: var(--icon-dynamo); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">🐍 สำหรับเวอร์ชัน Python (ใช้งานผ่าน Dynamo Node)</h3>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ FilterCleaner\Python):</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li><strong>ไฟล์ Python:</strong> <code>MTC_Filter Cleaner Tools.py</code></li>
+            </ul>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้ง:</p>
+            <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li>เปิดโปรแกรม Revit และเข้าไปที่แท็บ Manage > <strong>Dynamo</strong></li>
+                <li>สร้างไฟล์ใหม่ (New) หรือเปิด Script เดิมที่มีอยู่</li>
+                <li>ค้นหา Node ที่ชื่อว่า <strong>Python Script</strong> และลากลงมาบน Workspace</li>
+                <li>ดับเบิ้ลคลิกที่ Node เพื่อเปิดหน้าต่างแก้ไข Code</li>
+                <li>เปิดไฟล์ <code>MTC_Filter Cleaner Tools.py</code> ด้วยโปรแกรม Notepad แล้วคัดลอก (Copy) โค้ดทั้งหมดมาวางทับในหน้าต่าง Python Script ของ Dynamo</li>
+                <li>กด <strong>Save Changes</strong> และสามารถกด <strong>Run</strong> เพื่อใช้งานได้ทันที</li>
+            </ol>
+        </div>
+        </section>
+<footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+            <p style="color: black; font-weight: bold; font-size: 1rem;">&copy; METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</p>
+        </footer>
+    </div>
+</body>
+</html>

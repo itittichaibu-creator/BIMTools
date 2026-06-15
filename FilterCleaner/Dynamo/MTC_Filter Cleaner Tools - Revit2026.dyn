@@ -1,0 +1,431 @@
+{
+  "Uuid": "080c4779-b78d-4987-9471-194d205d7a0b",
+  "IsCustomNode": false,
+  "Description": "ทำการเรียก UI ขึ้นมาเพื่อเลือก View Filter ที่จะลบทิ้ง",
+  "Name": "MTC_Filter Cleaner Tools - Revit2026",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "DSRevitNodesUI.ElementTypes, DSRevitNodesUI",
+      "SelectedIndex": 149,
+      "SelectedString": "FilterElement",
+      "Id": "2e24812dbb0046178ffe859f61489e57",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "2ed68539eb0140a4847e29686276f9a9",
+          "Name": "Classes",
+          "Description": "The selected Classes",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "All element subclasses."
+    },
+    {
+      "ConcreteType": "DSRevitNodesUI.ElementsOfType, DSRevitNodesUI",
+      "Id": "0a57e0ac5a56494aa03d300bc191199a",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "74e3f235b7bc4311b2f8597e43d916f1",
+          "Name": "element class",
+          "Description": "An element class.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "fbd1dd1b0da04499b2eff2c04749d3dc",
+          "Name": "elements",
+          "Description": "All elements in the active document of a given class.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "All elements in the active document of a given class."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "Id": "4702f167ac6c4f6faba70792960e6f8f",
+      "NodeType": "BooleanInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "4d20c150f7d1479f906237d9c05e1559",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Enables selection between True and False",
+      "InputValue": true
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 95.0,
+      "WatchHeight": 40.0,
+      "Id": "ec9b7619234344acba8dba3c2939a4ab",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "8beb6139fa8248cb975fe379aba26307",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "94a21e40653d43cd8aaff6374e72e24d",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 200.0,
+      "Id": "f054fd34c5f74702afdd4419307f3dfa",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "8344e701eced470dade9c555321d0634",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "320289c810d94dcfa1ff102b1fddfc5f",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "eda8be4e9ee449a098b41e883d1150ed",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "7a9e48746d3545ce968e7606994f79ae",
+          "Name": "element",
+          "Description": "The element to delete.\n\nElement",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "9618e6bde27f4b92aff4c08c47bf9d88",
+          "Name": "int[]",
+          "Description": "The list of element id's deleted, including any dependent elements.",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "Revit.Elements.Element.Delete@Revit.Elements.Element",
+      "Replication": "Auto",
+      "Description": "Delete the element and any elements that are totally dependent upon the element.\n\nElement.Delete (element: Element): int[]"
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\nimport time\r\nimport os\r\n\r\n# นำเข้าไลบรารีของ .NET สำหรับจัดการ HTTP Request และ File\r\nclr.AddReference('System')\r\nfrom System.Net import WebClient, ServicePointManager, SecurityProtocolType\r\nfrom System.Text import Encoding\r\nfrom System.IO import File\r\n\r\n# --- บังคับให้ใช้ TLS 1.2 --- \r\nServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12\r\n\r\n# --- [SETTING] Path ต่างๆ ---\r\ntoken_file_path = r\"R:\\05_MTC_Library Development\\MTC R24\\00_BIM_Tools_Library\\01_Python-Scripts\\02_Git Code Importer\\00_Data\\ICB_Note.txt\"\r\nurl = \"https://raw.githubusercontent.com/Ittib/ICB_RevitBIMTools/refs/heads/main/tools/FilterCleaner/MTC_Filter%20Cleaner%20Tools.py\"\r\nlocal_fallback_path = r\"R:\\05_MTC_Library Development\\MTC R24\\00_BIM_Tools_Library\\02_Dynamo_Scripts\\ICB\\Python Script Demo\\MTC_Filter Cleaner Tools.py\"\r\n\r\ndef get_token(path):\r\n    try:\r\n        with open(path, 'r') as f:\r\n            return f.read().strip()\r\n    except:\r\n        return None\r\n\r\nscript_content = \"\"\r\nsource_info = \"\"\r\n\r\n# --- เริ่มการดึงโค้ด ---\r\ntry:\r\n    token = get_token(token_file_path)\r\n    if not token:\r\n        raise Exception(\"Token file not found or cannot be read.\")\r\n\r\n    req_url = url + \"?t=\" + str(int(time.time()))\r\n\r\n    client = WebClient()\r\n    client.Headers.Add('Authorization', 'token %s' % token)\r\n    client.Encoding = Encoding.UTF8\r\n\r\n    script_content = client.DownloadString(req_url)\r\n    source_info = \"🌐 Loaded from GitHub\"\r\n\r\nexcept Exception as e:\r\n    if os.path.exists(local_fallback_path):\r\n        try:\r\n            script_content = File.ReadAllText(local_fallback_path, Encoding.UTF8)\r\n            source_info = \"⚠️ Loaded from Local Fallback\"\r\n        except Exception as read_e:\r\n            script_content = \"\"\r\n            OUT = \"❌ Error reading Local file: \" + str(read_e)\r\n    else:\r\n        script_content = \"\"\r\n        OUT = \"❌ Error fetching GitHub & No Local file: \" + str(e)\r\n\r\n# --- รันโค้ดที่ดึงมาได้ ---\r\nif script_content:\r\n    try:\r\n        script_content = script_content.replace(\"\\r\\n\", \"\\n\")\r\n        \r\n        # รันใน globals() เพื่อให้โค้ดที่ดึงมามองเห็นตัวแปร IN \r\n        # และให้ตัวแปร OUT จากโค้ด UI ถูกส่งกลับออกไปที่ Dynamo ได้โดยตรง\r\n        exec(script_content, globals())\r\n\r\n    except Exception as run_e:\r\n        # หากโค้ดดึงมาได้แต่รันพัง (เช่น จัดหน้าต่างผิด, หาโมดูลไม่เจอ) จะแสดงให้เห็นตรงนี้\r\n        OUT = \"❌ Execution Error (รันโค้ดพัง): \" + str(run_e)",
+      "Engine": "IronPython2",
+      "VariableInputPorts": true,
+      "Id": "1268ceb1dec345c587931f527ec6d76b",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "0a7121f6210d4b51b3bd7951dba08914",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "68c24a7499694dca8fdc063cdbf0cb0a",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "278464e68a4d4c448ee4136d6d3bf463",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\nimport sys\r\nimport re \r\n\r\n# --- Load WPF & XAML Libraries ---\r\nclr.AddReference(\"PresentationFramework\")\r\nclr.AddReference(\"PresentationCore\")\r\nclr.AddReference(\"WindowsBase\")\r\nclr.AddReference(\"System.Xml\")\r\n\r\nfrom System.Windows.Markup import XamlReader\r\nfrom System.IO import StringReader\r\nfrom System.Xml import XmlReader\r\nfrom System.Windows import RoutedEventHandler\r\nfrom System.Windows.Controls import CheckBox, TextChangedEventHandler\r\n\r\n# --- 1. รับค่าจาก Inputs ---\r\ninput_data = IN[0] if isinstance(IN[0], list) else [IN[0]]\r\nis_active = IN[1]\r\n\r\n# --- 2. ฟังก์ชันช่วยเรียงลำดับแบบธรรมชาติ ---\r\ndef natural_sort_key(text):\r\n    return [int(c) if c.isdigit() else c.lower() for c in re.split('([0-9]+)', text)]\r\n\r\n# --- 3. XAML Layout (ปั้น UI ด้วย String) ---\r\n# วิธีนี้ปลอดภัยสำหรับ CPython 3 ที่สุด เพราะไม่ต้อง Subclass Window โดยตรง\r\nXAML = \"\"\"\r\n<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\r\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\r\n        Title=\"Element Delete Selector\" Width=\"450\" Height=\"750\"\r\n        Background=\"#F5F5F5\" Topmost=\"True\" WindowStartupLocation=\"CenterScreen\">\r\n    <StackPanel Margin=\"20\">\r\n        <Label Content=\"เลือกรายการที่ต้องการลบ (เรียงลำดับใหม่)\" FontSize=\"16\" FontWeight=\"Bold\"/>\r\n        \r\n        <TextBox Name=\"txtSearch\" Height=\"25\" Margin=\"0,10,0,10\"/>\r\n        \r\n        <StackPanel Orientation=\"Horizontal\" Margin=\"0,0,0,10\">\r\n            <Button Name=\"btnSelectAll\" Content=\"Select All\" Width=\"100\"/>\r\n            <Button Name=\"btnSelectNone\" Content=\"Select None\" Width=\"100\" Margin=\"10,0,0,0\"/>\r\n        </StackPanel>\r\n        \r\n        <ListBox Name=\"lbItems\" Height=\"350\" SelectionMode=\"Extended\" Background=\"#FFFFFF\"/>\r\n        \r\n        <Button Name=\"btnSubmit\" Content=\"CONFIRM DELETE (OUT TO LIST)\" Height=\"50\" \r\n                Background=\"#EC407A\" Foreground=\"#FFFFFF\" Margin=\"0,15,0,0\" FontWeight=\"Bold\"/>\r\n    </StackPanel>\r\n</Window>\r\n\"\"\"\r\n\r\n# --- 4. UI Controller Class ---\r\nclass ProElementSelector(object):\r\n    def __init__(self, items):\r\n        # จัดการชื่อและข้อมูล\r\n        self.item_map = {}\r\n        for item in items:\r\n            try:\r\n                name = item.Name if hasattr(item, \"Name\") else str(item)\r\n                \r\n                if hasattr(item, \"Id\"):\r\n                    name = f\"{name} [{item.Id}]\"\r\n                \r\n                original_name = name\r\n                counter = 1\r\n                while name in self.item_map:\r\n                    name = f\"{original_name} ({counter})\"\r\n                    counter += 1\r\n\r\n                self.item_map[name] = item\r\n            except:\r\n                continue\r\n        \r\n        self.sorted_names = sorted(self.item_map.keys(), key=natural_sort_key)\r\n        self.checkbox_map = {} \r\n        self.final_output_list = []\r\n\r\n        # โหลดหน้าต่างจาก XAML\r\n        self.window = XamlReader.Load(XmlReader.Create(StringReader(XAML)))\r\n\r\n        # จับคู่ UI Elements จากชื่อ (Name)\r\n        self.txtSearch = self.window.FindName(\"txtSearch\")\r\n        self.btnSelectAll = self.window.FindName(\"btnSelectAll\")\r\n        self.btnSelectNone = self.window.FindName(\"btnSelectNone\")\r\n        self.lbItems = self.window.FindName(\"lbItems\")\r\n        self.btnSubmit = self.window.FindName(\"btnSubmit\")\r\n\r\n        # ผูก Event (ใช้ Delegate ครอบเพื่อป้องกัน Error ใน CPython 3)\r\n        self.txtSearch.TextChanged += TextChangedEventHandler(self.on_search_changed)\r\n        self.btnSelectAll.Click += RoutedEventHandler(self.mass_all)\r\n        self.btnSelectNone.Click += RoutedEventHandler(self.mass_none)\r\n        self.btnSubmit.Click += RoutedEventHandler(self.on_submit)\r\n\r\n        # สร้าง List เริ่มต้น\r\n        self.refresh_list(\"\")\r\n\r\n    def refresh_list(self, txt):\r\n        self.lbItems.Items.Clear()\r\n        search = txt.lower()\r\n        for name in self.sorted_names:\r\n            if search in name.lower():\r\n                if name not in self.checkbox_map:\r\n                    cb = CheckBox()\r\n                    cb.Content = name\r\n                    cb.Click += RoutedEventHandler(self.sync_checks)\r\n                    self.checkbox_map[name] = cb\r\n                self.lbItems.Items.Add(self.checkbox_map[name])\r\n\r\n    def sync_checks(self, sender, e):\r\n        state = sender.IsChecked\r\n        if sender in self.lbItems.SelectedItems:\r\n            for item in self.lbItems.SelectedItems:\r\n                if isinstance(item, CheckBox):\r\n                    item.IsChecked = state\r\n\r\n    def on_search_changed(self, sender, e):\r\n        self.refresh_list(self.txtSearch.Text)\r\n\r\n    def mass_all(self, sender, e):\r\n        for name, cb in self.checkbox_map.items():\r\n            cb.IsChecked = True\r\n\r\n    def mass_none(self, sender, e):\r\n        for name, cb in self.checkbox_map.items():\r\n            cb.IsChecked = False\r\n\r\n    def on_submit(self, sender, e):\r\n        for name, cb in self.checkbox_map.items():\r\n            if cb.IsChecked:\r\n                self.final_output_list.append(self.item_map[name])\r\n        \r\n        self.window.DialogResult = True\r\n        self.window.Close()\r\n\r\n# --- 5. การรัน (Main Logic) ---\r\noutput_to_dynamo = []\r\n\r\nif is_active:\r\n    try:\r\n        form = ProElementSelector(input_data)\r\n        # เปิดหน้าต่าง\r\n        if form.window.ShowDialog():\r\n            output_to_dynamo = form.final_output_list\r\n    except Exception as e:\r\n        # หากต้องการเช็ค Error ในอนาคต ให้เปลี่ยนบรรทัดล่างเป็น output_to_dynamo = [str(e)]\r\n        output_to_dynamo = [] \r\nelse:\r\n    output_to_dynamo = []\r\n\r\nOUT = output_to_dynamo",
+      "Engine": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "23b7aeb3b986402f84bec7f95b2c1c7f",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "657bd7db644c40fab06669d50d8058dd",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "148602a648ef4489afc083fd21a2ead4",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "d6739796abb44d2cafd5ff848bafddc1",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "2ed68539eb0140a4847e29686276f9a9",
+      "End": "74e3f235b7bc4311b2f8597e43d916f1",
+      "Id": "b1a025eae5ab46bfa040c739e7ed0d24",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "fbd1dd1b0da04499b2eff2c04749d3dc",
+      "End": "8344e701eced470dade9c555321d0634",
+      "Id": "c72b4cc77bc84bff907719934db78dd2",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "fbd1dd1b0da04499b2eff2c04749d3dc",
+      "End": "657bd7db644c40fab06669d50d8058dd",
+      "Id": "dee304f18bf44dd6832181da7308d58b",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "4d20c150f7d1479f906237d9c05e1559",
+      "End": "148602a648ef4489afc083fd21a2ead4",
+      "Id": "ce830f8503a040febcf78b23fcb25f46",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "d6739796abb44d2cafd5ff848bafddc1",
+      "End": "8beb6139fa8248cb975fe379aba26307",
+      "Id": "5283ef0d6ab54727b8ce2b1e780817ed",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "d6739796abb44d2cafd5ff848bafddc1",
+      "End": "7a9e48746d3545ce968e7606994f79ae",
+      "Id": "72044303b8ea4b4d82d7aa3b0d2a0ade",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "EnableLegacyPolyCurveBehavior": true,
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "3.5.2.8914",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -19.95157241821289,
+      "EyeY": 27.19753646850586,
+      "EyeZ": 64.26593780517578,
+      "LookX": 14.95157241821289,
+      "LookY": -16.19753646850586,
+      "LookZ": -72.26593780517578,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "2e24812dbb0046178ffe859f61489e57",
+        "Name": "Element Classes",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -720.7058318032451,
+        "Y": 114.25566934737185
+      },
+      {
+        "Id": "0a57e0ac5a56494aa03d300bc191199a",
+        "Name": "All Elements of Class",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -465.012071935205,
+        "Y": 112.11117511899653
+      },
+      {
+        "Id": "4702f167ac6c4f6faba70792960e6f8f",
+        "Name": "Boolean",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -268.6794151393196,
+        "Y": 483.38020409276544
+      },
+      {
+        "Id": "ec9b7619234344acba8dba3c2939a4ab",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 493.40252492729513,
+        "Y": 510.69194529596643
+      },
+      {
+        "Id": "f054fd34c5f74702afdd4419307f3dfa",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -6.022494893290059,
+        "Y": -95.11260554846587
+      },
+      {
+        "Id": "eda8be4e9ee449a098b41e883d1150ed",
+        "Name": "Element.Delete",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 467.0866050618172,
+        "Y": 347.5579891481524
+      },
+      {
+        "Id": "1268ceb1dec345c587931f527ec6d76b",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 100.04593107705,
+        "Y": 605.5427168178313
+      },
+      {
+        "Id": "23b7aeb3b986402f84bec7f95b2c1c7f",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 71.739855365181,
+        "Y": 264.89154765434984
+      }
+    ],
+    "Annotations": [],
+    "X": 282.01276476201406,
+    "Y": -20.707942256985405,
+    "Zoom": 0.7880627563153947
+  }
+}

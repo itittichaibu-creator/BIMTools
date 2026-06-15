@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "lm6gNL2hxJs=",
+  "success": true,
+  "projectFilePath": "G:\\It Ex\\Handover\\BIM Tools\\NavisworksClashReporter\\CSharp\\Navisworks2023\\NavisworksClashReporter2023.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ittichai.b\\.nuget\\packages\\htmlagilitypack\\1.11.59\\htmlagilitypack.1.11.59.nupkg.sha512",
+    "C:\\Users\\ittichai.b\\.nuget\\packages\\microsoft.netframework.referenceassemblies\\1.0.3\\microsoft.netframework.referenceassemblies.1.0.3.nupkg.sha512",
+    "C:\\Users\\ittichai.b\\.nuget\\packages\\microsoft.netframework.referenceassemblies.net48\\1.0.3\\microsoft.netframework.referenceassemblies.net48.1.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

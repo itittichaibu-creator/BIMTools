@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+    SchemaVersion="1.0"
+    AutodeskProduct="Navisworks"
+    Name="NavisworksClashReporter"
+    Description="Export Clash Data to Excel"
+    AppVersion="1.0.0"
+    ProductType="Application"
+    SupportedLocales="Enu">
+
+  <Components Description="Navisworks 2023">
+  <RuntimeRequirements
+      OS="Win64"
+      Platform="NAVMAN|NAVSIM"
+      SeriesMin="Nw20"
+      SeriesMax="Nw20" />
+
+  <ComponentEntry
+      AppName="NavisworksClashReporter"
+      AppType="ManagedPlugin"
+      ModuleName="./Contents/2023/NavisworksClashReporter.dll" />
+  </Components>
+
+  <Components Description="Navisworks 2025">
+    <RuntimeRequirements
+        OS="Win64"
+        Platform="NAVMAN|NAVSIM"
+        SeriesMin="Nw22"
+        SeriesMax="Nw22" />
+
+    <ComponentEntry
+        AppName="NavisworksClashReporter"
+        AppType="ManagedPlugin"
+        ModuleName="./Contents/2025/NavisworksClashReporter.dll" />
+  </Components>
+
+  <Components Description="Navisworks 2026">
+    <RuntimeRequirements
+        OS="Win64"
+        Platform="NAVMAN|NAVSIM"
+        SeriesMin="Nw23"
+        SeriesMax="Nw23" />
+
+    <ComponentEntry
+        AppName="NavisworksClashReporter"
+        AppType="ManagedPlugin"
+        ModuleName="./Contents/2026/NavisworksClashReporter.dll" />
+  </Components>
+
+</ApplicationPackage>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือและสรุปการทำงาน Auto Project Info</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --bg: #f3f4f6;
+            --surface: rgba(255, 255, 255, 0.85);
+            --text-main: #1f2937;
+            --text-muted: #634b4b;
+            --border: #e5e7eb;
+            --icon-revit: #0284c7;
+            --icon-navisworks: #16a34a;
+            --icon-dynamo: #7e22ce;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(to right, #f472b6, #fb7185, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            color: var(--text-main);
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-color: #475569;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            background-color: rgba(37, 99, 235, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(37, 99, 235, 0.5);
+        }
+
+        .badge-success { background-color: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.5); }
+        .badge-warning { background-color: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.5); }
+        .badge-danger { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(239, 68, 68, 0.5); }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+            line-height: 1;
+            top: -2px;
+        }
+
+        strong {
+            color: var(--text-main);
+        }
+
+        .code-block {
+            background-color: #020617;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            color: #34d399;
+            margin: 1rem 0;
+            border: 1px solid #1e293b;
+            display: block;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .flex-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>คู่มือการใช้งาน & สรุป Logic</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">สคริปต์ Auto Project Info (Revit Python / Dynamo)</p>
+        </header>
+
+        <section>
+            <h2>1. สรุปฟีเจอร์เด่นและการทำงาน (Core Logic)</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">สคริปต์ <code>auto_project_info.py</code> ทำหน้าที่อ่านข้อมูลจากไฟล์ Excel แล้วนำมากรอกลงในช่อง <strong>Project Information</strong> ของ Revit โดยอัตโนมัติ ซึ่งมีจุดเด่นคือ:</p>
+            
+            <div class="card">
+                <h3><span class="badge">1</span> การเชื่อมต่อและอ่านข้อมูล Excel (Excel Interop)</h3>
+                <ul>
+                    <li>โปรแกรมจะเรียกหน้าต่างขึ้นมาให้ผู้ใช้ <strong>เลือกไฟล์ Excel (.xlsx)</strong> ที่เก็บข้อมูลผู้ออกแบบเอาไว้</li>
+                    <li>ทำงานอยู่เบื้องหลัง (Background Process) ทำให้หน้าต่าง Excel ไม่เด้งรบกวนการทำงานของผู้ใช้</li>
+                    <li>เจาะจงอ่านข้อมูลจาก Sheet ที่ชื่อว่า <code>"Eng name"</code> เท่านั้น โดยเริ่มอ่านตั้งแต่ <strong>แถวที่ 4 ไปจนถึงแถวที่ 100</strong></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><span class="badge badge-warning">2</span> ตรรกะการจับคู่ข้อมูล (Parameter Mapping)</h3>
+                <ul>
+                    <li><strong>ชื่อตำแหน่ง (Parameter Name):</strong> อ่านจากคอลัมน์ A (เช่น "Architect 1")</li>
+                    <li><strong>ชื่อ-นามสกุล (Thai Name):</strong> อ่านจากคอลัมน์ D แล้วนำไปกรอกลงในพารามิเตอร์ชื่อ <code>{ชื่อตำแหน่ง}</code> ใน Revit</li>
+                    <li><strong>เลขที่ใบอนุญาต (License No.):</strong> อ่านจากคอลัมน์ C แล้วนำไปกรอกลงในพารามิเตอร์ชื่อ <code>{ชื่อตำแหน่ง} License No.</code> ใน Revit (เช่น "Architect 1 License No.")</li>
+                    <li><em>หากบรรทัดไหนไม่มีชื่อตำแหน่งในคอลัมน์ A โปรแกรมจะข้ามแถวนั้นไปทันที</em></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><span class="badge badge-success">3</span> ระบบ Transaction อัตโนมัติ</h3>
+                <ul>
+                    <li>ใช้ <code>TransactionManager</code> เพื่อรวมการกรอกข้อมูลนับร้อยรายการไว้ในคำสั่งเดียว ทำให้กด Undo (Ctrl+Z) ครั้งเดียวเพื่อย้อนกลับได้หากกรอกข้อมูลผิดพลาด</li>
+                    <li>มีระบบป้องกันไฟล์ค้าง (Cleanup) ปิดการทำงานของแอป Excel ที่ทำงานอยู่เบื้องหลังเสมอไม่ว่าจะทำงานสำเร็จหรือเกิดข้อผิดพลาด</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>2. วิธีการใช้งานสำหรับ User (User Workflow)</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">เลือกวิธีใช้งานให้ตรงกับเวอร์ชัน Revit เนื่องจาก Revit 2024 และ Revit 2026 รับข้อมูล Excel คนละวิธี:</p>
+            
+            <div class="card" style="border-color: rgba(37, 99, 235, 0.5);">
+                <h3 style="color: #0284c7; margin-top: 0;">Revit 2024: เลือก Excel และ Sheet ผ่านหน้าต่าง Python</h3>
+                <div class="flex-row"><div class="step-number">1</div><span>เปิดโมเดล <strong>Revit 2024</strong> ที่ต้องการกรอกข้อมูล Project Information</span></div>
+                <div class="flex-row"><div class="step-number">2</div><span>เปิด Dynamo หรือ Dynamo Player แล้วรัน Graph สำหรับ <strong>Revit 2024</strong></span></div>
+                <div class="flex-row"><div class="step-number">3</div><span>เมื่อหน้าต่าง <strong>กรุณาเลือกไฟล์ Excel สำหรับข้อมูลผู้ออกแบบ</strong> แสดงขึ้นมา ให้เลือกไฟล์ Drawing List รูปแบบ <code>.xlsx</code></span></div>
+                <div class="flex-row"><div class="step-number">4</div><span>เลือกชื่อ Sheet จากหน้าต่าง <strong>MTC Project Info Tools - Select Sheet</strong> โดยระบบจะเลือก <code>Eng name</code> เป็นค่าเริ่มต้นหากพบ</span></div>
+                <div class="flex-row"><div class="step-number">5</div><span>กด <strong>ตกลง</strong> แล้วรอให้ Python อ่าน Excel และอัปเดตข้อมูลใน Revit</span></div>
+                <div class="flex-row"><div class="step-number">6</div><span>ไปที่ <strong>Manage &gt; Project Information</strong> เพื่อตรวจสอบรายชื่อและเลขใบประกอบวิชาชีพ</span></div>
+            </div>
+
+            <div class="card" style="border-color: rgba(126, 34, 206, 0.5);">
+                <h3 style="color: var(--icon-dynamo); margin-top: 0;">Revit 2026: เลือก Excel และ Sheet ผ่าน Dynamo Node</h3>
+                <div class="flex-row"><div class="step-number">1</div><span>เปิดโมเดล <strong>Revit 2026</strong> ที่ต้องการกรอกข้อมูล Project Information</span></div>
+                <div class="flex-row"><div class="step-number">2</div><span>ไปที่ <strong>Manage &gt; Dynamo</strong> แล้วเปิดไฟล์ <code>MTC_1click Revised Project Info - Revit 2026.dyn</code></span></div>
+                <div class="flex-row"><div class="step-number">3</div><span>ที่ Node <strong>File Path</strong> กด <strong>Browse...</strong> แล้วเลือกไฟล์ Excel Drawing List</span></div>
+                <div class="flex-row"><div class="step-number">4</div><span>ที่ Node <strong>String</strong> กรอกชื่อ Sheet ให้ตรงกับ Excel ทุกตัวอักษร เช่น <code>Eng name</code></span></div>
+                <div class="flex-row"><div class="step-number">5</div><span>ตรวจสอบการต่อสาย <strong>File Path / String → Data.OpenXMLImportExcel → Python Script → Watch</strong></span></div>
+                <div class="flex-row"><div class="step-number">6</div><span>ตั้ง Run Mode เป็น <strong>Manual</strong> แล้วกด <strong>Run</strong></span></div>
+                <div class="flex-row"><div class="step-number">7</div><span>ตรวจสอบผลลัพธ์ใน Node <strong>Watch</strong> จากนั้นไปที่ <strong>Manage &gt; Project Information</strong> เพื่อตรวจสอบข้อมูล</span></div>
+                <div class="flex-row"><div class="step-number">8</div><span>บันทึกโมเดล Revit หลังตรวจสอบว่าข้อมูลถูกต้องครบถ้วน</span></div>
+            </div>
+
+            <div class="card" style="border-color: rgba(16, 185, 129, 0.5);">
+                <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 8px;">
+                    <strong style="color: #059669;">✅ ข้อแนะนำสำหรับทั้งสองเวอร์ชัน:</strong><br>
+                    <span style="color: var(--text-muted);">
+                    ใน Project Information ของ Revit ต้องสร้าง Shared Parameter หรือ Project Parameter ให้ชื่อตรงกับคอลัมน์ A ใน Excel ไว้ล่วงหน้า ทั้งพารามิเตอร์ชื่อบุคคล เช่น <code>Architect 1</code> และพารามิเตอร์เลขใบอนุญาต เช่น <code>Architect 1 License No.</code>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>3. แผนการอัปเดตในอนาคต (Future Roadmap)</h2>
+            <div class="card" style="border-color: #475569;">
+                <div class="flex-row">
+                    <div style="font-size: 2rem; margin-right: 1rem;">🚀</div>
+                    <h3 style="margin: 0; color: var(--text-main);">การแปลงร่างเป็น Revit Add-in (.dll)</h3>
+                </div>
+                <div class="warning-box" style="margin-top: 1rem;">
+                    <strong>Revit 2025:</strong> ให้ใช้ Graph <code>MTC_1click Revised Project Info - Revit 2025.dyn</code> และ Node <code>Data.OpenXMLImportExcel</code> เท่านั้น ห้ามใช้ <code>Data.ImportExcel</code> รุ่นเก่าที่มีช่อง <code>readAsStrings</code> และ <code>showExcel</code> เพราะอาจเกิด <code>NoOverloadMethodResolutionError</code>
+                </div>
+                <p style="color: var(--text-muted); margin-top: 1rem;">ในอนาคต เครื่องมือนี้จะถูกอัปเกรดจาก Python Script ธรรมดาให้กลายเป็นปลั๊กอิน (C# DLL) เต็มรูปแบบ ซึ่งจะส่งผลดีดังนี้:</p>
+                <ul>
+                    <li>ใช้งานง่ายขึ้นเพียงคลิกเดียวจากแถบเมนู Add-ins (ไม่ต้องยุ่งกับ Dynamo อีกต่อไป)</li>
+                    <li>หน้าต่าง UI จะสวยงามและใช้งานง่ายกว่าเดิม</li>
+                    <li>ทำงานเร็วขึ้น และไม่ต้องพึ่งพา Excel Interop แบบเดิม (อาจเปลี่ยนไปใช้ไลบรารีอ่านไฟล์ Excel โดยตรงที่รวดเร็วกว่า)</li>
+                </ul>
+            </div>
+        </section>
+        
+                
+    </div>
+
+        
+    <section class="mb-12" id="installation-guide">
+        <h2 class="section-title" style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">🔧 คู่มือการติดตั้ง (Installation Guide)</h2>
+    
+        <div class="card" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid var(--icon-dynamo);">
+            <h3 style="color: var(--icon-dynamo); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">🐍 Revit 2024 สำหรับเวอร์ชัน Python (ใช้งานผ่าน Dynamo Node) </h3>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ auto_project_info\Python):</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li><strong>ไฟล์ Python:</strong> <code>auto_project_info_revit2024.py</code></li>
+            </ul>
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้ง:</p>
+            <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li>เปิดโปรแกรม Revit และเข้าไปที่แท็บ Manage > <strong>Dynamo</strong></li>
+                <li>สร้างไฟล์ใหม่ (New) หรือเปิด Script เดิมที่มีอยู่</li>
+                <li>ค้นหา Node ที่ชื่อว่า <strong>Python Script</strong> และลากลงมาบน Workspace</li>
+                <li>ดับเบิ้ลคลิกที่ Node เพื่อเปิดหน้าต่างแก้ไข Code</li>
+                <li>เปิดไฟล์ <code>auto_project_info.py</code> ด้วยโปรแกรม Notepad แล้วคัดลอก (Copy) โค้ดทั้งหมดมาวางทับในหน้าต่าง Python Script ของ Dynamo</li>
+                <li>กด <strong>Save Changes</strong> และสามารถกด <strong>Run</strong> เพื่อใช้งานได้ทันที</li>
+            </ol>
+        </div>
+
+        <div class="card" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid var(--icon-dynamo);">
+            <h3 style="color: var(--icon-dynamo); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">🐍 Revit 2026 สำหรับเวอร์ชัน Python (ใช้งานผ่าน Dynamo Node)</h3>
+
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้:</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li><strong>Dynamo Graph:</strong> <code>auto_project_info\Dynamo\MTC_1click Revised Project Info - Revit 2026.dyn</code></li>
+                <li><strong>Python Source:</strong> <code>auto_project_info\Python\auto_project_info_revit2026.py</code> สำหรับตรวจสอบหรือแก้ไขโค้ดภายใน Python Node</li>
+                <li><strong>Excel Input:</strong> ไฟล์ Drawing List รูปแบบ <code>.xlsx</code></li>
+            </ul>
+
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">โครงสร้างและการต่อ Dynamo Node:</p>
+            <div class="code-block" style="line-height: 1.8; white-space: normal;">
+                <div><strong>File Path</strong> (เลือกไฟล์ Excel)</div>
+                <div style="padding-left: 2rem;">└──▶ <strong>Data.OpenXMLImportExcel.filePath</strong></div>
+                <div style="margin-top: 0.5rem;"><strong>String</strong> (กรอกชื่อ Sheet เช่น <code>Eng name</code>)</div>
+                <div style="padding-left: 2rem;">└──▶ <strong>Data.OpenXMLImportExcel.sheetName</strong></div>
+                <div style="margin-top: 0.75rem;"><strong>Data.OpenXMLImportExcel.data</strong></div>
+                <div style="padding-left: 2rem;">└──▶ <strong>Python Script.IN[0]</strong></div>
+                <div style="margin-top: 0.75rem;"><strong>Python Script.OUT</strong></div>
+                <div style="padding-left: 2rem;">└──▶ <strong>Watch</strong> (แสดงผลการทำงาน)</div>
+            </div>
+
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">หน้าที่ของแต่ละ Node:</p>
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li><strong>File Path:</strong> เลือกไฟล์ Excel Drawing List ที่ต้องการอ่านข้อมูล</li>
+                <li><strong>String:</strong> กรอกชื่อ Sheet ให้ตรงกับชื่อใน Excel ทุกตัวอักษร เช่น <code>Eng name</code></li>
+                <li><strong>Data.OpenXMLImportExcel:</strong> อ่านข้อมูลจาก Excel โดยไม่ต้องเปิดโปรแกรม Excel</li>
+                <li><strong>Python Script:</strong> รับข้อมูล Excel ผ่าน <code>IN[0]</code> แล้วนำไปอัปเดต Project Information ภายใน Revit</li>
+                <li><strong>Watch:</strong> ใช้ตรวจสอบข้อความหรือผลลัพธ์ที่ส่งออกจาก Python Script</li>
+            </ul>
+
+            <div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                <strong style="color: #d97706;">หมายเหตุ:</strong>
+                ช่อง <code>startRow</code>, <code>startColumn</code> และ <code>readAsString</code> ของ Node
+                <code>Data.OpenXMLImportExcel</code> ใช้ค่าเริ่มต้นของ Graph ได้ ไม่ต้องต่อ Node เพิ่ม เว้นแต่ต้องการเปลี่ยนช่วงข้อมูลที่อ่าน
+            </div>
+
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">กรณีต้องสร้าง Python Node ใหม่:</p>
+            <ol style="margin-bottom: 0; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
+                <li>ค้นหา Node <strong>Python Script</strong> และลากลงใน Workspace</li>
+                <li>ตั้ง Python Engine ให้ตรงกับ Graph ของ Revit 2026</li>
+                <li>เปิดไฟล์ <code>auto_project_info_revit2026.py</code> แล้วคัดลอกโค้ดทั้งหมดลงใน Python Node</li>
+                <li>ต่อ Output ของ <code>Data.OpenXMLImportExcel</code> เข้า <code>IN[0]</code> และต่อ <code>OUT</code> เข้า <strong>Watch</strong></li>
+            </ol>
+        </div>
+        </section>
+
+<footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+            <p style="color: black; font-weight: bold; font-size: 1rem;">&copy; METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</p>
+        </footer>
+    </body>
+</html>

@@ -1,0 +1,196 @@
+{
+  "Uuid": "dc6cce9b-8e98-4285-b064-0a357259c00f",
+  "IsCustomNode": false,
+  "Description": "",
+  "Name": "MTC_RevitProjectFamilyExtractor - Revit2024",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\nimport System\r\nimport os\r\nimport re\r\n\r\n# Import WPF/Windows API for UI\r\nclr.AddReference(\"PresentationFramework\")\r\nclr.AddReference(\"PresentationCore\")\r\nclr.AddReference(\"System.Xml\")\r\nclr.AddReference(\"System.Windows.Forms\")\r\n\r\nfrom System.Windows.Markup import XamlReader\r\nfrom System.IO import StringReader, FileStream, FileMode, FileAccess, FileShare, File\r\nfrom System.Xml import XmlReader\r\nfrom System.Windows.Controls import CheckBox\r\nfrom System.Windows.Forms import DialogResult, FolderBrowserDialog, MessageBox, MessageBoxButtons, MessageBoxIcon\r\n\r\n# Import Revit API\r\nclr.AddReference('RevitAPI')\r\nclr.AddReference('RevitAPIUI')\r\nfrom Autodesk.Revit.DB import *\r\nfrom Autodesk.Revit.UI import TaskDialog, TaskDialogResult, TaskDialogCommandLinkId\r\n\r\n# Import Revit Services\r\nclr.AddReference('RevitServices')\r\nimport RevitServices\r\nfrom RevitServices.Persistence import DocumentManager\r\n\r\n# ==========================================\r\n# UI Layer\r\n# ==========================================\r\nclass UIManager:\r\n    XAML_MAIN_UI = \"\"\"\r\n    <Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\r\n            xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\r\n            Title=\"MTC Project Family Extractor\" Width=\"400\" Height=\"250\"\r\n            Background=\"#FFF0F0\" Topmost=\"True\" WindowStartupLocation=\"CenterScreen\">\r\n        <StackPanel Margin=\"20\">\r\n            <Label Content=\"Please select extraction mode:\" FontWeight=\"Bold\" FontSize=\"14\" Margin=\"0,0,0,10\"/>\r\n            <RadioButton Name=\"rbActiveFam\" Content=\"1. Active Project: Select by Family\" IsChecked=\"True\" Margin=\"5\"/>\r\n            <RadioButton Name=\"rbActiveCat\" Content=\"2. Active Project: Select by Category\" Margin=\"5,5,5,20\"/>\r\n            \r\n            <StackPanel Orientation=\"Horizontal\" HorizontalAlignment=\"Stretch\" Margin=\"0,5,0,0\">\r\n                <Button Name=\"btnContinue\" Content=\"CONTINUE\" Height=\"40\" Width=\"330\" Background=\"#FF9E9E\" Foreground=\"#FFFFFF\" FontWeight=\"Bold\"/>\r\n            </StackPanel>\r\n            \r\n            <TextBlock Text=\"© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD\" Foreground=\"#FF9E9E\" FontSize=\"10\" FontWeight=\"SemiBold\" HorizontalAlignment=\"Center\" Margin=\"0,20,0,0\"/>\r\n        </StackPanel>\r\n    </Window>\r\n    \"\"\"\r\n\r\n    XAML_LIST_UI = \"\"\"\r\n    <Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\r\n            xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\r\n            Title=\"{Binding WindowTitle}\" Width=\"450\" Height=\"550\"\r\n            Background=\"#FFF0F0\" Topmost=\"True\" WindowStartupLocation=\"CenterScreen\">\r\n        <StackPanel Margin=\"15\">\r\n            <Label Name=\"lblHeader\" Content=\"1. เลือกรายการที่ต้องการดำเนินการ:\" FontWeight=\"Bold\" Background=\"#FFE8E8\" BorderBrush=\"#FFC1C1\" BorderThickness=\"1\" Padding=\"5\"/>\r\n            <TextBlock Name=\"tbSearch\" Text=\"พิมพ์ค้นหา:\" Margin=\"0,8,0,2\"/>\r\n            <TextBox Name=\"txtSearch\" Height=\"25\" Margin=\"0,0,0,5\" />\r\n            <StackPanel Orientation=\"Horizontal\" Margin=\"0,0,0,5\">\r\n                <Button Name=\"btnSelectAll\" Content=\"Select All\" Width=\"80\" Height=\"22\" Margin=\"0,0,5,0\" Background=\"#FF9E9E\" Foreground=\"White\" BorderThickness=\"0\" />\r\n                <Button Name=\"btnClearAll\"  Content=\"Clear All\"  Width=\"80\" Height=\"22\" Background=\"#FF9E9E\" Foreground=\"White\" BorderThickness=\"0\" />\r\n            </StackPanel>\r\n            <ListBox Name=\"lbItems\" Height=\"300\" Margin=\"0,0,0,10\" Background=\"White\" BorderBrush=\"#FFC1C1\" />\r\n            \r\n            <Button Name=\"btnRun\" Content=\"SAVE TO FOLDER\" Height=\"45\" Background=\"#FF9E9E\" Foreground=\"#FFFFFF\" FontWeight=\"Bold\" BorderThickness=\"0\" />\r\n            \r\n            <TextBlock Text=\"© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD\" Foreground=\"#FF9E9E\" FontSize=\"10\" FontWeight=\"SemiBold\" HorizontalAlignment=\"Center\" Margin=\"0,10,0,0\"/>\r\n        </StackPanel>\r\n    </Window>\r\n    \"\"\"\r\n\r\n    @staticmethod\r\n    def show_message(msg, title=\"Information\", is_error=False):\r\n        icon = MessageBoxIcon.Error if is_error else MessageBoxIcon.Information\r\n        MessageBox.Show(msg, title, MessageBoxButtons.OK, icon)\r\n\r\n\r\nclass MainSelectionUI(object):\r\n    def __init__(self):\r\n        self.selected_mode = 1\r\n        self.window = XamlReader.Load(XmlReader.Create(StringReader(UIManager.XAML_MAIN_UI)))\r\n        self.rbActiveFam = self.window.FindName(\"rbActiveFam\")\r\n        self.rbActiveCat = self.window.FindName(\"rbActiveCat\")\r\n        self.btnContinue = self.window.FindName(\"btnContinue\")\r\n        self.btnContinue.Click += self.on_continue\r\n        \r\n    def on_continue(self, sender, e):\r\n        if self.rbActiveFam.IsChecked: self.selected_mode = 1\r\n        elif self.rbActiveCat.IsChecked: self.selected_mode = 2\r\n        self.window.DialogResult = True\r\n        self.window.Close()\r\n\r\nclass ListSelectionUI(object):\r\n    def __init__(self, item_names, title=\"Selection\", header_text=\"Select Items:\"):\r\n        self.checkbox_map = {}\r\n        self.sorted_names = sorted(list(item_names))\r\n        self.selected_items = []\r\n        \r\n        self.window = XamlReader.Load(XmlReader.Create(StringReader(UIManager.XAML_LIST_UI)))\r\n        self.window.Title = title\r\n        self.window.FindName(\"lblHeader\").Content = header_text\r\n        \r\n        self.txtSearch = self.window.FindName(\"txtSearch\")\r\n        self.lbItems = self.window.FindName(\"lbItems\")\r\n        self.btnSelectAll = self.window.FindName(\"btnSelectAll\")\r\n        self.btnClearAll = self.window.FindName(\"btnClearAll\")\r\n        self.btnRun = self.window.FindName(\"btnRun\")\r\n        \r\n        self.txtSearch.TextChanged += self.on_search_changed\r\n        self.btnSelectAll.Click += self.on_select_all\r\n        self.btnClearAll.Click += self.on_clear_all\r\n        self.btnRun.Click += self.on_submit\r\n        \r\n        self.refresh_list(\"\")\r\n\r\n    def refresh_list(self, search_text):\r\n        self.lbItems.Items.Clear()\r\n        search_text = search_text.lower()\r\n        for name in self.sorted_names:\r\n            if search_text in name.lower():\r\n                prev_checked = self.checkbox_map[name].IsChecked if name in self.checkbox_map else False\r\n                cb = CheckBox()\r\n                cb.Content = name\r\n                cb.IsChecked = prev_checked\r\n                self.checkbox_map[name] = cb\r\n                self.lbItems.Items.Add(cb)\r\n\r\n    def on_search_changed(self, sender, e): self.refresh_list(self.txtSearch.Text)\r\n    def on_select_all(self, sender, e):\r\n        for cb in self.checkbox_map.values(): cb.IsChecked = True\r\n    def on_clear_all(self, sender, e):\r\n        for cb in self.checkbox_map.values(): cb.IsChecked = False\r\n    def on_submit(self, sender, e):\r\n        self.selected_items = [name for name, cb in self.checkbox_map.items() if cb.IsChecked]\r\n        self.window.DialogResult = True\r\n        self.window.Close()\r\n\r\n# ==========================================\r\n# Main Coordinator\r\n# ==========================================\r\nclass AppCoordinator:\r\n    def __init__(self):\r\n        self.current_doc = DocumentManager.Instance.CurrentDBDocument\r\n        self.error_log = []\r\n        self.skipped_log = []\r\n        self.success_log = []\r\n        self.overwritten_count = 0\r\n        \r\n    def sanitize_filename(self, name):\r\n        if name is None or not str(name).strip():\r\n            name = \"Family\"\r\n        name = str(name)\r\n        invalid_chars = '<>:\"/\\\\|?*'\r\n        for c in invalid_chars:\r\n            name = name.replace(c, \"_\")\r\n        name = name.rstrip(\". \")\r\n        if not name:\r\n            name = \"Family\"\r\n\r\n        reserved_names = set([\r\n            \"CON\", \"PRN\", \"AUX\", \"NUL\",\r\n            \"COM1\", \"COM2\", \"COM3\", \"COM4\", \"COM5\", \"COM6\", \"COM7\", \"COM8\", \"COM9\",\r\n            \"LPT1\", \"LPT2\", \"LPT3\", \"LPT4\", \"LPT5\", \"LPT6\", \"LPT7\", \"LPT8\", \"LPT9\"\r\n        ])\r\n        if name.upper() in reserved_names:\r\n            name += \"_\"\r\n        return name\r\n\r\n    def run(self):\r\n        if not self.current_doc:\r\n            UIManager.show_message(\"Please open a project first.\", \"Error\", True)\r\n            return\r\n\r\n        # 1. Select Folder\r\n        selected_folder = \"\"\r\n        fbd = FolderBrowserDialog()\r\n        fbd.Description = \"Select destination folder to save Family files\"\r\n        if fbd.ShowDialog() == DialogResult.OK:\r\n            selected_folder = fbd.SelectedPath\r\n        else:\r\n            return \"Cancelled\"\r\n            \r\n        if not selected_folder or not os.path.exists(selected_folder):\r\n            UIManager.show_message(\"Invalid destination folder.\", \"Error\", True)\r\n            return \"Cancelled\"\r\n            \r\n        try:\r\n            active_proj_path = self.current_doc.PathName\r\n            if active_proj_path:\r\n                active_dir = os.path.dirname(active_proj_path)\r\n                if os.path.abspath(active_dir).lower() == os.path.abspath(selected_folder).lower():\r\n                    UIManager.show_message(\"Cannot save into the active project path directly. Please choose a different folder.\", \"Error\", True)\r\n                    return \"Cancelled\"\r\n        except: pass\r\n        \r\n        test_file = os.path.join(\r\n            selected_folder,\r\n            System.Guid.NewGuid().ToString(\"N\") + \".tmp\"\r\n        )\r\n        test_stream = None\r\n        try:\r\n            test_stream = FileStream(\r\n                test_file,\r\n                FileMode.CreateNew,\r\n                FileAccess.Write,\r\n                getattr(FileShare, \"None\")\r\n            )\r\n            test_stream.WriteByte(0)\r\n        except Exception as ex:\r\n            UIManager.show_message(\r\n                \"No write access to the selected destination folder.\\n\\n{}\".format(str(ex)),\r\n                \"Error\",\r\n                True\r\n            )\r\n            return \"Cancelled\"\r\n        finally:\r\n            if test_stream is not None:\r\n                try:\r\n                    test_stream.Close()\r\n                except:\r\n                    pass\r\n            try:\r\n                if File.Exists(test_file):\r\n                    File.Delete(test_file)\r\n            except:\r\n                pass\r\n\r\n        # 2. Select Mode\r\n        app_ui = MainSelectionUI()\r\n        if not app_ui.window.ShowDialog():\r\n            return \"Cancelled\"\r\n            \r\n        mode = app_ui.selected_mode\r\n\r\n        # 3. Collect Families\r\n        display_items = []\r\n        active_families = []\r\n        \r\n        collector = FilteredElementCollector(self.current_doc).OfClass(Family)\r\n        for fam in collector:\r\n            if fam.IsEditable and not fam.IsInPlace:\r\n                active_families.append(fam)\r\n                cat_name = \"Unknown\"\r\n                if fam.FamilyCategory: cat_name = fam.FamilyCategory.Name\r\n                \r\n                if mode == 1:\r\n                    d_name = \"[{}] {}\".format(cat_name, fam.Name)\r\n                    if d_name not in display_items: display_items.append(d_name)\r\n                else:\r\n                    if cat_name not in display_items: display_items.append(cat_name)\r\n                    \r\n        display_items.sort()\r\n        \r\n        if not display_items:\r\n            UIManager.show_message(\"No valid editable families found in project.\", \"Error\", True)\r\n            return \"Failed\"\r\n            \r\n        # 4. Select Families/Categories\r\n        title = \"Select Family\" if mode == 1 else \"Select Category\"\r\n        header = \"1. เลือก Family ที่ต้องการ:\" if mode == 1 else \"1. เลือก Category ที่ต้องการ:\"\r\n        list_ui = ListSelectionUI(display_items, title, header)\r\n        if not list_ui.window.ShowDialog():\r\n            return \"Cancelled\"\r\n            \r\n        selected_targets = list_ui.selected_items\r\n        if not selected_targets: return \"Cancelled\"\r\n        \r\n        families_to_process = []\r\n        for fam in active_families:\r\n            cat_name = \"Unknown\"\r\n            if fam.FamilyCategory: cat_name = fam.FamilyCategory.Name\r\n            d_name = \"[{}] {}\".format(cat_name, fam.Name)\r\n            is_target = (d_name in selected_targets) if mode == 1 else (cat_name in selected_targets)\r\n            if is_target:\r\n                families_to_process.append(fam)\r\n                \r\n        # Collision Pre-check\r\n        overwrite_all = False\r\n        skip_existing = False\r\n        colliding_families = []\r\n        family_to_path = {}\r\n        target_paths = set()\r\n        \r\n        for fam in families_to_process:\r\n            safe_name = self.sanitize_filename(fam.Name)\r\n            base_out_path = os.path.join(selected_folder, safe_name)\r\n            out_path = base_out_path + \".rfa\"\r\n            counter = 1\r\n            while out_path.lower() in target_paths:\r\n                out_path = \"{}_{}.rfa\".format(base_out_path, counter)\r\n                counter += 1\r\n            family_to_path[fam.Id] = out_path\r\n\r\n            target_paths.add(out_path.lower())\r\n            if os.path.exists(out_path):\r\n                if fam not in colliding_families:\r\n                    colliding_families.append(fam)\r\n            \r\n        if colliding_families:\r\n            td = TaskDialog(\"File Collision Detected\")\r\n            td.MainInstruction = \"{} files already exist in destination or share same filename.\".format(len(colliding_families))\r\n            td.MainContent = \"Choose collision policy:\"\r\n            td.AddCommandLink(TaskDialogCommandLinkId.CommandLink1, \"Overwrite All\")\r\n            td.AddCommandLink(TaskDialogCommandLinkId.CommandLink2, \"Skip Existing\")\r\n            td.AddCommandLink(TaskDialogCommandLinkId.CommandLink3, \"Cancel\")\r\n            \r\n            td_res = td.Show()\r\n            if td_res == TaskDialogResult.CommandLink1:\r\n                overwrite_all = True\r\n            elif td_res == TaskDialogResult.CommandLink2:\r\n                skip_existing = True\r\n            else:\r\n                return \"Cancelled\"\r\n                \r\n        # 5. Extraction Loop\r\n        for fam in families_to_process:\r\n            out_path = family_to_path[fam.Id]\r\n            exists_before = os.path.exists(out_path)\r\n            \r\n            if exists_before and skip_existing:\r\n                self.skipped_log.append(fam.Name)\r\n                continue\r\n                \r\n            fam_doc = None\r\n            try:\r\n                if not fam.IsEditable or fam.IsInPlace:\r\n                    self.skipped_log.append(\"{} (Not editable/In-place)\".format(fam.Name))\r\n                    continue\r\n                    \r\n                fam_doc = self.current_doc.EditFamily(fam)\r\n                \r\n                save_opts = SaveAsOptions()\r\n                save_opts.OverwriteExistingFile = overwrite_all\r\n                \r\n                fam_doc.SaveAs(out_path, save_opts)\r\n                self.success_log.append(fam.Name)\r\n                \r\n                if exists_before and overwrite_all:\r\n                    self.overwritten_count += 1\r\n            except Exception as e:\r\n                self.error_log.append(\"Failed to process {}: {}\".format(fam.Name, str(e)))\r\n            finally:\r\n                if fam_doc:\r\n                    try: fam_doc.Close(False)\r\n                    except: pass\r\n                    \r\n        # 6. Summary\r\n        msg = \"Extraction Process Finished.\\n\\n\"\r\n        msg += \"Destination: {}\\n\\n\".format(selected_folder)\r\n        msg += \"Selected: {}\\n\".format(len(families_to_process))\r\n        msg += \"Saved: {}\\n\".format(len(self.success_log))\r\n        msg += \"Overwritten: {}\\n\".format(self.overwritten_count)\r\n        msg += \"Skipped: {}\\n\".format(len(self.skipped_log))\r\n        msg += \"Failed: {}\\n\".format(len(self.error_log))\r\n        \r\n        if self.skipped_log:\r\n            msg += \"\\nSkipped Items:\\n\" + \"\\n\".join(self.skipped_log[:5])\r\n            if len(self.skipped_log) > 5: msg += \"\\n...\"\r\n            \r\n        if self.error_log:\r\n            msg += \"\\n\\nErrors:\\n\" + \"\\n\".join(self.error_log[:5])\r\n            if len(self.error_log) > 5: msg += \"\\n...\"\r\n            \r\n        TaskDialog.Show(\"Result Summary\", msg)\r\n        return \"Done\"\r\n\r\n# Start\r\nAppCoordinator().run()\r\n",
+      "Engine": "IronPython2",
+      "EngineName": "IronPython2",
+      "VariableInputPorts": true,
+      "Id": "aede56be1076423a8a0deb14faa55865",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "ecca1890252a44dcb044437bb00a51da",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "ac68ca554c934319b5cc6910ec734e0a",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 50.0,
+      "WatchHeight": 38.0,
+      "Id": "dcd80b0f8b8d4b8d8f2e3d7e701c0efc",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "6151fc0e068c44d7ae5395a04fad94d9",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "4b143431d55449db9b4eac26c3f13a31",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.BoolSelector, CoreNodeModels",
+      "Id": "7e7e14ac40fe4405b8d971bfc0d735c7",
+      "NodeType": "BooleanInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "12a2935c126e40c19395f894f5daea16",
+          "Name": "",
+          "Description": "Boolean",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Enables selection between True and False",
+      "InputValue": true
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "ac68ca554c934319b5cc6910ec734e0a",
+      "End": "6151fc0e068c44d7ae5395a04fad94d9",
+      "Id": "4d4bdf27114e4035bcc92219f9048c91",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "12a2935c126e40c19395f894f5daea16",
+      "End": "ecca1890252a44dcb044437bb00a51da",
+      "Id": "f7cf7de8b48c4a5196fff17844d2492d",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": false,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.19.3.6394",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "aede56be1076423a8a0deb14faa55865",
+        "Name": "Save editable Family files from Active Project to selected folder",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -341.88238603702547,
+        "Y": 80.686210726387117
+      },
+      {
+        "Id": "dcd80b0f8b8d4b8d8f2e3d7e701c0efc",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -92.402690418218413,
+        "Y": 264.03041459840682
+      },
+      {
+        "Id": "7e7e14ac40fe4405b8d971bfc0d735c7",
+        "Name": "Boolean",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -613.50475352645356,
+        "Y": 87.319843962462585
+      }
+    ],
+    "Annotations": [],
+    "X": 415.80963552684034,
+    "Y": 205.1543341481929,
+    "Zoom": 0.66434124501730674
+  }
+}

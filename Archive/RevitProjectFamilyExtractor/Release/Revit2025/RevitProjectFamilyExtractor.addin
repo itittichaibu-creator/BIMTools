@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>RevitProjectFamilyExtractor</Name>
+    <Assembly>RevitProjectFamilyExtractor.dll</Assembly>
+    <AddInId>74e444aa-ddc6-40b4-be85-fc1ff507a63e</AddInId>
+    <FullClassName>RevitProjectFamilyExtractor.App</FullClassName>
+    <VendorId>MTC</VendorId>
+    <VendorDescription>METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</VendorDescription>
+  </AddIn>
+</RevitAddIns>

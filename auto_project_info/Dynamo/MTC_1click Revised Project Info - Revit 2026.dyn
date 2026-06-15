@@ -1,0 +1,360 @@
+{
+  "Uuid": "d5f8a9af-14aa-419e-a506-a3e32c01289a",
+  "IsCustomNode": false,
+  "Description": "กดเปิด Script นี้ขึ้นมาใน Dynamo เพื่อเลือก Excel Path และกรอก Sheet Name เพื่อทำการดึงชื่อ Designer มากรอกลงใน Project Information โดยอัตโนมัติ",
+  "Name": "MTC_1click Revised Project Info - Revit 2026",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\nimport sys\r\n\r\n# 1. Import Revit API & Services\r\nclr.AddReference('RevitAPI')\r\nfrom Autodesk.Revit.DB import *\r\n\r\nclr.AddReference(\"RevitServices\")\r\nimport RevitServices\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\n# เตรียมข้อมูลเบื้องต้น\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\nproject_info = doc.ProjectInformation\r\n\r\n# รับค่า List ของข้อมูล Excel ที่ถูกอ่านมาแล้วจากโหนด Data.ImportExcel\r\nexcel_data = IN[0]\r\n\r\n# ตรวจสอบว่ามีข้อมูลส่งเข้ามาจริงไหม\r\nif not excel_data or not isinstance(excel_data, list):\r\n    OUT = \"ไม่มีข้อมูลส่งมาจาก Excel\"\r\n    sys.exit()\r\n\r\nresults = []\r\n\r\n# เริ่ม Transaction ใน Revit เพื่อเตรียมเขียนข้อมูล\r\nTransactionManager.Instance.EnsureInTransaction(doc)\r\n\r\ntry:\r\n    # ใน Python List จะเริ่มนับจาก 0 \r\n    # แถวที่ 4 ของ Excel จะตรงกับ Index ที่ 3 ของ List\r\n    # เราจะทำการสไลด์เอาตั้งแต่ Index ที่ 3 เป็นต้นไปจนจบไฟล์\r\n    for row_data in excel_data[3:]:\r\n        \r\n        # ตรวจสอบความปลอดภัยว่าแถวนั้นมีคอลัมน์ครบตามที่ต้องการไหม\r\n        if len(row_data) < 4:\r\n            continue\r\n            \r\n        # การจับคู่คอลัมน์ (Excel เป็น 1-based, Python เป็น 0-based)\r\n        # Col A (1) -> Index 0: Parameter Name\r\n        param_name = row_data[0]\r\n        # Col C (3) -> Index 2: Id / License No.\r\n        license_id = row_data[2]\r\n        # Col D (4) -> Index 3: Thai Name\r\n        thai_name = row_data[3]\r\n        \r\n        # ถ้าชื่อตำแหน่ง (Parameter Name) ว่างให้ข้ามแถวนั้น\r\n        if not param_name or str(param_name).strip() == \"\":\r\n            continue \r\n            \r\n        # 1. กรอกชื่อภาษาไทย (Thai Name)\r\n        p1 = project_info.LookupParameter(str(param_name).strip())\r\n        if p1:\r\n            p1.Set(str(thai_name).strip() if thai_name else \"\")\r\n            \r\n        # 2. กรอกเลขใบอนุญาต (License No.)\r\n        license_param_name = f\"{str(param_name).strip()} License No.\"\r\n        p2 = project_info.LookupParameter(license_param_name)\r\n        if p2:\r\n            p2.Set(str(license_id).strip() if license_id else \"\")\r\n            \r\n        results.append(f\"Updated: {str(param_name).strip()}\")\r\n\r\n    # บันทึกการเปลี่ยนแปลงใน Revit\r\n    TransactionManager.Instance.TransactionTaskDone()\r\n    OUT = results\r\n\r\nexcept Exception as ex:\r\n    # หากเกิดข้อผิดพลาดให้พ่น Error ออกมาดู\r\n    OUT = f\"เกิดข้อผิดพลาดภายในระบบ: {str(ex)}\"",
+      "Engine": "CPython3",
+      "EngineName": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "e5c6a9971eb74841914133332b900119",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "096f141e7c3d45d0b33dec9f3e1d1565",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "c933e34091714067b1bc5dab561bc82f",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.Filename, CoreNodeModels",
+      "Id": "cd4f26e16f49421e9dbc966af2c74651",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "8efe44d089b045b6851232d06b347911",
+          "Name": "",
+          "Description": "File Path",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows you to select a file on the system and returns its file path",
+      "HintPath": "C:\\Users\\ittichai.b\\Downloads\\2412-PM-LST-02-Rx_Drawing List.xlsx",
+      "InputValue": "C:\\Users\\ittichai.b\\Downloads\\2412-PM-LST-02-Rx_Drawing List.xlsx"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.StringInput, CoreNodeModels",
+      "Id": "3e512eebc67e413fb0f60edd8b158940",
+      "NodeType": "StringInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "9a8f3358f29b47fc999a17eb94113f07",
+          "Name": "",
+          "Description": "String",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a string",
+      "InputValue": "Eng name"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 40.0,
+      "Id": "28399bf74cc34d0f98b2a9c06ac47096",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "0f2bac19f7cd491f8afcf9c8f04a3ae5",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "266dfd909f6c4c30b50d0db9b82938b1",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    },
+    {
+      "ConcreteType": "Dynamo.Graph.Nodes.ZeroTouch.DSFunction, DynamoCore",
+      "Id": "4418f525569940419730933662377a66",
+      "NodeType": "FunctionNode",
+      "Inputs": [
+        {
+          "Id": "309c6c888d0b44aa99099ed6dacb9a91",
+          "Name": "filePath",
+          "Description": "File representing the Excel workbook\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "da975b4d3dc54b32ae88473af90c1b42",
+          "Name": "sheetName",
+          "Description": "Name of the worksheet containing data\n\nstring",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "e405e5396e28474f9e68dfbeed5df810",
+          "Name": "startRow",
+          "Description": "Start row for reading data. Enter 0 for Row 1, 1 for Row 2, etc.\n\nint\nDefault value : 0",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "98c54b9c81544758876dff729692c1a3",
+          "Name": "startColumn",
+          "Description": "Start column for reading data. Enter 0 for Column A, 1 for Column B, etc.\n\nint\nDefault value : 0",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "9eaa419f34af4d0cb4b0ac60d15f5763",
+          "Name": "readAsString",
+          "Description": "Toggle to read cells as strings\n\nbool\nDefault value : false",
+          "UsingDefaultValue": true,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "5d6d4303287c4b83ad82c3a0fbcb7c4d",
+          "Name": "data",
+          "Description": "Rows of data from the Excel worksheet",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "FunctionSignature": "DSOffice.Data.OpenXMLImportExcel@string,string,int,int,bool",
+      "Replication": "Auto",
+      "Description": "Read data from a Microsoft Excel spreadsheet by using the Open XML standard. Data is read by row and returned in a series of lists by row. Rows and columns are zero-indexed; for example, the value in cell A1 will appear in the data list at [0,0].\n\nData.OpenXMLImportExcel (filePath: string, sheetName: string, startRow: int = 0, startColumn: int = 0, readAsString: bool = false): var[][]"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "c933e34091714067b1bc5dab561bc82f",
+      "End": "0f2bac19f7cd491f8afcf9c8f04a3ae5",
+      "Id": "50e103e05ecf4952b656bfb84e14632d",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "8efe44d089b045b6851232d06b347911",
+      "End": "309c6c888d0b44aa99099ed6dacb9a91",
+      "Id": "25cd71c01645486f90b41a3d193d12f2",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "9a8f3358f29b47fc999a17eb94113f07",
+      "End": "da975b4d3dc54b32ae88473af90c1b42",
+      "Id": "adceb5cc1e704d33a1ed7d703f7f5bdb",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "5d6d4303287c4b83ad82c3a0fbcb7c4d",
+      "End": "096f141e7c3d45d0b33dec9f3e1d1565",
+      "Id": "2663612955fe4bf991657ca575e61119",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.19.3.6394",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "e5c6a9971eb74841914133332b900119",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 415.94180934391852,
+        "Y": 108.62138567868811
+      },
+      {
+        "Id": "cd4f26e16f49421e9dbc966af2c74651",
+        "Name": "File Path",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -640.47228733488851,
+        "Y": -29.181598051448361
+      },
+      {
+        "Id": "3e512eebc67e413fb0f60edd8b158940",
+        "Name": "String",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -550.31509587470259,
+        "Y": 415.66722665541153
+      },
+      {
+        "Id": "28399bf74cc34d0f98b2a9c06ac47096",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 673.32652768097489,
+        "Y": 219.34268058637304
+      },
+      {
+        "Id": "4418f525569940419730933662377a66",
+        "Name": "Data.OpenXMLImportExcel",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 56.233856206162045,
+        "Y": 154.8392655688337
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "12601ae76d9d46aa82ff36278fc38f15",
+        "Title": "เลือก File Excel \r\n",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "cd4f26e16f49421e9dbc966af2c74651"
+        ],
+        "HasNestedGroups": false,
+        "Left": -650.47228733488851,
+        "Top": -145.18159805144836,
+        "Width": 581.0,
+        "Height": 257.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": -29.181598051448361,
+        "InitialHeight": 145.0,
+        "TextblockHeight": 106.0,
+        "Background": "#FFC1D676"
+      },
+      {
+        "Id": "04e5d340437442c181e77d0151da249f",
+        "Title": "กรอกชื่อ Sheet",
+        "DescriptionText": "จำเป็นต้องกรอกชื่อ Sheet ที่มี Designer Name ให้ถูกต้อง\r\n",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "3e512eebc67e413fb0f60edd8b158940"
+        ],
+        "HasNestedGroups": false,
+        "Left": -560.31509587470259,
+        "Top": 261.66722665541153,
+        "Width": 168.0,
+        "Height": 285.99999999999994,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 415.66722665541153,
+        "InitialHeight": 144.99999999999994,
+        "TextblockHeight": 144.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 225.35897990626017,
+    "Y": 90.183203862205744,
+    "Zoom": 0.49353687685000258
+  }
+}

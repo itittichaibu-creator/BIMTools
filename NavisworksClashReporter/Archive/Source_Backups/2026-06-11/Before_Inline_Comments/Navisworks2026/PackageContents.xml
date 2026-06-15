@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Navisworks" Name="NavisworksClashReporter2026" Description="Export Clash Data to Excel - Navisworks 2026" AppVersion="1.0.0" ProductType="Application" SupportedLocales="Enu">
+  <Components Description="Navisworks 2026">
+    <RuntimeRequirements OS="Win64" Platform="NAVMAN|NAVSIM" SeriesMin="Nw23" SeriesMax="Nw23" />
+    <ComponentEntry AppName="NavisworksClashReporter2026" AppType="ManagedPlugin" ModuleName="./Contents/2026/NavisworksClashReporter.dll" />
+  </Components>
+</ApplicationPackage>

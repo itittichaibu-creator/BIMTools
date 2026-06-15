@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RevitProjectFamilyExtractor User Manual</title>
+  <style>
+    body { font-family: "Segoe UI", Tahoma, sans-serif; margin: 0; background: #fff7f7; color: #333; }
+    main { max-width: 900px; margin: 32px auto; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 4px 18px #0001; }
+    h1, h2 { color: #9b4f59; }
+    code { background: #f4eeee; padding: 2px 6px; border-radius: 4px; }
+    .note { border-left: 4px solid #d9828d; background: #fff0f2; padding: 12px 16px; }
+    li { margin: 8px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Revit Project Family Extractor</h1>
+  <p>เครื่องมือสำหรับบันทึก editable Family จาก Active Project เป็นไฟล์ <code>.rfa</code> ลงในโฟลเดอร์ที่เลือก</p>
+
+  <h2>ขั้นตอนใช้งาน</h2>
+  <ol>
+    <li>เปิดโปรเจกต์ใน Revit แล้วเรียกใช้เครื่องมือจาก MTC Tools</li>
+    <li>เลือกโฟลเดอร์ปลายทาง</li>
+    <li>เลือก Mode 1 เพื่อเลือกตาม Family หรือ Mode 2 เพื่อเลือกตาม Category</li>
+    <li>เลือกรายการที่ต้องการ แล้วกด <strong>SAVE TO FOLDER</strong></li>
+    <li>หากพบไฟล์เดิม เลือก Overwrite All, Skip Existing หรือ Cancel</li>
+    <li>ตรวจสรุปจำนวน Saved, Overwritten, Skipped และ Failed</li>
+  </ol>
+
+  <h2>การตั้งชื่อไฟล์</h2>
+  <ul>
+    <li>อักขระที่ Windows ไม่รองรับจะถูกแทนที่อัตโนมัติ</li>
+    <li>ชื่อสงวนของ Windows จะถูกเติมเครื่องหมายขีดล่าง</li>
+    <li>หากหลาย Family ให้ชื่อเดียวกัน โปรแกรมจะเติม <code>_1</code>, <code>_2</code> ต่อท้าย</li>
+  </ul>
+
+  <h2>รายการที่รองรับ</h2>
+  <p>โปรแกรมแสดงเฉพาะ Family ที่แก้ไขได้และไม่ใช่ In-place Family เท่านั้น</p>
+
+  <div class="note">
+    ก่อนบันทึกจำนวนมาก ควรทดสอบกับโฟลเดอร์แยกและตรวจ collision policy ให้ตรงกับความต้องการ
+  </div>
+
+  <h2>เวอร์ชัน</h2>
+  <p>ใช้ชุดติดตั้งหรือ Dynamo graph ให้ตรงกับ Revit 2024, 2025 หรือ 2026</p>
+</main>
+</body>
+</html>

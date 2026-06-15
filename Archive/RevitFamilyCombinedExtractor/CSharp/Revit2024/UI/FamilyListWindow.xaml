@@ -1,0 +1,29 @@
+<Window x:Class="RevitFamilyCombinedExtractor.UI.FamilyListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Select Items" Height="550" Width="420"
+        WindowStartupLocation="CenterScreen" Background="#FFF0F0">
+    <StackPanel Margin="15">
+        <TextBlock x:Name="lblHeader" Text="1. เลือกรายการที่ต้องการ:" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A" Margin="0,0,0,10"/>
+        
+        <TextBlock Text="พิมพ์ค้นหา:" Margin="0,0,0,2"/>
+        <TextBox x:Name="txtSearch" Height="25" Margin="0,0,0,10" Padding="2" TextChanged="txtSearch_TextChanged"/>
+        
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Button x:Name="btnSelectAll" Content="Select All" Width="80" Height="25" Margin="0,0,10,0" Background="#FF9E9E" Foreground="White" BorderThickness="0" Click="btnSelectAll_Click"/>
+            <Button x:Name="btnClearAll" Content="Clear All" Width="80" Height="25" Background="#FF9E9E" Foreground="White" BorderThickness="0" Click="btnClearAll_Click"/>
+        </StackPanel>
+        
+        <ListBox x:Name="lbItems" Height="300" Margin="0,0,0,10" Background="White" BorderBrush="#FFC1C1" ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected}" Margin="0,2"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        
+        <Button x:Name="btnRun" Content="EXTRACT TO EXCEL" Height="45" Background="#FF9E9E" Foreground="#FFFFFF" FontWeight="Bold" BorderThickness="0" Click="btnRun_Click"/>
+        
+        <TextBlock Text="© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD" Foreground="#FF9E9E" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+    </StackPanel>
+</Window>

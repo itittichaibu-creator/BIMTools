@@ -1,0 +1,17 @@
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\bin\Release\net48\RevitFamilyFileExporter.dll
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\bin\Release\net48\RevitFamilyFileExporter.pdb
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter2024.csproj.AssemblyReference.cache
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\UI\FamilyListWindow.baml
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\UI\GuideWindow.baml
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\UI\SelectModeWindow.baml
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\UI\FamilyListWindow.g.cs
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\UI\GuideWindow.g.cs
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\UI\SelectModeWindow.g.cs
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter_MarkupCompile.cache
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter.g.resources
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter2024.GeneratedMSBuildEditorConfig.editorconfig
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter2024.AssemblyInfoInputs.cache
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter2024.AssemblyInfo.cs
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter2024.csproj.CoreCompileInputs.cache
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter.dll
+G:\It Ex\Handover\BIM Tools\RevitFamilyFileExporter\CSharp\Revit2024\obj\Release\net48\RevitFamilyFileExporter.pdb

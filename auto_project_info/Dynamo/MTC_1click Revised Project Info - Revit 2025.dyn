@@ -1,0 +1,295 @@
+{
+  "Uuid": "d5f8a9af-14aa-419e-a506-a3e32c01289a",
+  "IsCustomNode": false,
+  "Description": "กดเปิด Script นี้ขึ้นมาใน Dynamo เพื่อเลือก Excel Path และกรอก Sheet Name เพื่อทำการดึงชื่อ Designer มากรอกลงใน Project Information โดยอัตโนมัติ",
+  "Name": "MTC_1click Revised Project Info - Revit 2025",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "# -*- coding: utf-8 -*-\r\n\"\"\"\r\nAuto Project Info for Revit 2025 / Dynamo CPython3.\r\n\r\nIN[0] = Excel .xlsx file path\r\nIN[1] = worksheet name, for example \"Eng name\"\r\n\r\nThe workbook is read directly with Python's ZIP/XML standard libraries. This\r\navoids the Data.OpenXMLImportExcel node, which can fail on some valid workbooks.\r\n\"\"\"\r\n\r\nimport clr\r\nimport os\r\nimport zipfile\r\nimport xml.etree.ElementTree as ET\r\n\r\nclr.AddReference(\"RevitAPI\")\r\nfrom Autodesk.Revit.DB import StorageType\r\n\r\nclr.AddReference(\"RevitServices\")\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\n\r\nMAIN_NS = \"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"\r\nREL_NS = \"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"\r\nPACKAGE_REL_NS = \"http://schemas.openxmlformats.org/package/2006/relationships\"\r\n\r\n\r\ndef column_index(cell_reference):\r\n    \"\"\"Convert an Excel reference such as D4 to a zero-based column index.\"\"\"\r\n    letters = \"\".join(char for char in cell_reference if char.isalpha()).upper()\r\n    result = 0\r\n    for char in letters:\r\n        result = result * 26 + (ord(char) - ord(\"A\") + 1)\r\n    return result - 1\r\n\r\n\r\ndef read_shared_strings(archive):\r\n    path = \"xl/sharedStrings.xml\"\r\n    if path not in archive.namelist():\r\n        return []\r\n    root = ET.fromstring(archive.read(path))\r\n    values = []\r\n    for item in root.findall(\"{%s}si\" % MAIN_NS):\r\n        values.append(\"\".join(node.text or \"\" for node in item.iter(\"{%s}t\" % MAIN_NS)))\r\n    return values\r\n\r\n\r\ndef resolve_worksheet_path(archive, sheet_name):\r\n    workbook = ET.fromstring(archive.read(\"xl/workbook.xml\"))\r\n    relationship_id = None\r\n    for sheet in workbook.findall(\".//{%s}sheet\" % MAIN_NS):\r\n        if sheet.get(\"name\") == sheet_name:\r\n            relationship_id = sheet.get(\"{%s}id\" % REL_NS)\r\n            break\r\n    if not relationship_id:\r\n        available = [sheet.get(\"name\") for sheet in workbook.findall(\".//{%s}sheet\" % MAIN_NS)]\r\n        raise ValueError(\"ไม่พบ Sheet '{}'. Sheet ที่มี: {}\".format(sheet_name, \", \".join(available)))\r\n\r\n    relationships = ET.fromstring(archive.read(\"xl/_rels/workbook.xml.rels\"))\r\n    for relationship in relationships.findall(\"{%s}Relationship\" % PACKAGE_REL_NS):\r\n        if relationship.get(\"Id\") == relationship_id:\r\n            target = relationship.get(\"Target\", \"\").replace(\"\\\\\", \"/\")\r\n            if target.startswith(\"/\"):\r\n                return target.lstrip(\"/\")\r\n            while target.startswith(\"../\"):\r\n                target = target[3:]\r\n            return \"xl/\" + target.lstrip(\"/\")\r\n    raise ValueError(\"ไม่พบ Worksheet relationship สำหรับ Sheet '{}'\".format(sheet_name))\r\n\r\n\r\ndef cell_value(cell, shared_strings):\r\n    cell_type = cell.get(\"t\")\r\n    if cell_type == \"inlineStr\":\r\n        return \"\".join(node.text or \"\" for node in cell.iter(\"{%s}t\" % MAIN_NS))\r\n\r\n    value_node = cell.find(\"{%s}v\" % MAIN_NS)\r\n    if value_node is None or value_node.text is None:\r\n        return \"\"\r\n    raw_value = value_node.text\r\n\r\n    if cell_type == \"s\":\r\n        index = int(raw_value)\r\n        return shared_strings[index] if index < len(shared_strings) else \"\"\r\n    if cell_type == \"b\":\r\n        return raw_value == \"1\"\r\n    return raw_value\r\n\r\n\r\ndef read_openxml_excel(file_path, sheet_name):\r\n    if not os.path.isfile(file_path):\r\n        raise ValueError(\"ไม่พบไฟล์ Excel: {}\".format(file_path))\r\n    if not file_path.lower().endswith(\".xlsx\"):\r\n        raise ValueError(\"รองรับเฉพาะไฟล์ .xlsx\")\r\n\r\n    with zipfile.ZipFile(file_path, \"r\") as archive:\r\n        shared_strings = read_shared_strings(archive)\r\n        worksheet_path = resolve_worksheet_path(archive, sheet_name)\r\n        worksheet = ET.fromstring(archive.read(worksheet_path))\r\n\r\n        rows = []\r\n        for row in worksheet.findall(\".//{%s}row\" % MAIN_NS):\r\n            values = []\r\n            for cell in row.findall(\"{%s}c\" % MAIN_NS):\r\n                index = column_index(cell.get(\"r\", \"A1\"))\r\n                while len(values) <= index:\r\n                    values.append(\"\")\r\n                values[index] = cell_value(cell, shared_strings)\r\n            rows.append(values)\r\n        return rows\r\n\r\n\r\ndef set_text_parameter(parameter, value):\r\n    if parameter is None or parameter.IsReadOnly:\r\n        return False\r\n    if parameter.StorageType != StorageType.String:\r\n        return False\r\n    parameter.Set(\"\" if value is None else str(value).strip())\r\n    return True\r\n\r\n\r\nfile_path = str(IN[0] or \"\").strip()\r\nsheet_name = str(IN[1] or \"\").strip()\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\nproject_info = doc.ProjectInformation\r\n\r\ntry:\r\n    excel_data = read_openxml_excel(file_path, sheet_name)\r\n    results = []\r\n    missing = []\r\n    TransactionManager.Instance.EnsureInTransaction(doc)\r\n    try:\r\n        # [USER CONFIG] Excel row 4 is index 3; columns A/C/D are indexes 0/2/3.\r\n        for row_data in excel_data[3:]:\r\n            if len(row_data) < 4:\r\n                continue\r\n            param_name = str(row_data[0] or \"\").strip()\r\n            license_id = row_data[2]\r\n            thai_name = row_data[3]\r\n            if not param_name:\r\n                continue\r\n\r\n            person_ok = set_text_parameter(project_info.LookupParameter(param_name), thai_name)\r\n            license_name = \"{} License No.\".format(param_name)\r\n            license_ok = set_text_parameter(project_info.LookupParameter(license_name), license_id)\r\n            if person_ok or license_ok:\r\n                results.append(\"Updated: {}\".format(param_name))\r\n            else:\r\n                missing.append(param_name)\r\n    finally:\r\n        TransactionManager.Instance.TransactionTaskDone()\r\n\r\n    OUT = {\r\n        \"status\": \"Done\",\r\n        \"updated\": results,\r\n        \"missing_parameters\": missing,\r\n        \"rows_read\": len(excel_data),\r\n        \"sheet\": sheet_name,\r\n    }\r\nexcept Exception as error:\r\n    OUT = {\"status\": \"Error\", \"message\": str(error)}\r\n",
+      "Engine": "CPython3",
+      "VariableInputPorts": true,
+      "Id": "e5c6a9971eb74841914133332b900119",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "096f141e7c3d45d0b33dec9f3e1d1565",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        },
+        {
+          "Id": "00341da4267b4fd8ae8e552783084b7b",
+          "Name": "IN[1]",
+          "Description": "Input #1",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "c933e34091714067b1bc5dab561bc82f",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.Filename, CoreNodeModels",
+      "Id": "cd4f26e16f49421e9dbc966af2c74651",
+      "NodeType": "ExtensionNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "8efe44d089b045b6851232d06b347911",
+          "Name": "",
+          "Description": "File Path",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Allows you to select a file on the system and returns its file path",
+      "HintPath": "C:\\Users\\ittichai.b\\Downloads\\2412-PM-LST-02-Rx_Drawing List.xlsx",
+      "InputValue": "C:\\Users\\ittichai.b\\Downloads\\2412-PM-LST-02-Rx_Drawing List.xlsx"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Input.StringInput, CoreNodeModels",
+      "Id": "3e512eebc67e413fb0f60edd8b158940",
+      "NodeType": "StringInputNode",
+      "Inputs": [],
+      "Outputs": [
+        {
+          "Id": "9a8f3358f29b47fc999a17eb94113f07",
+          "Name": "",
+          "Description": "String",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Creates a string",
+      "InputValue": "Eng name"
+    },
+    {
+      "ConcreteType": "CoreNodeModels.Watch, CoreNodeModels",
+      "WatchWidth": 200.0,
+      "WatchHeight": 40.0,
+      "Id": "28399bf74cc34d0f98b2a9c06ac47096",
+      "NodeType": "ExtensionNode",
+      "Inputs": [
+        {
+          "Id": "0f2bac19f7cd491f8afcf9c8f04a3ae5",
+          "Name": "",
+          "Description": "Node to show output from",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "266dfd909f6c4c30b50d0db9b82938b1",
+          "Name": "",
+          "Description": "Node output",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Visualizes a node's output"
+    }
+  ],
+  "Connectors": [
+    {
+      "Start": "c933e34091714067b1bc5dab561bc82f",
+      "End": "0f2bac19f7cd491f8afcf9c8f04a3ae5",
+      "Id": "50e103e05ecf4952b656bfb84e14632d",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "8efe44d089b045b6851232d06b347911",
+      "End": "096f141e7c3d45d0b33dec9f3e1d1565",
+      "Id": "c3bbb9653d274c9aaca94cf33ac6c17a",
+      "IsHidden": "False"
+    },
+    {
+      "Start": "9a8f3358f29b47fc999a17eb94113f07",
+      "End": "00341da4267b4fd8ae8e552783084b7b",
+      "Id": "53fead4dbc9a4abbb269be4baa01f4d7",
+      "IsHidden": "False"
+    }
+  ],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [
+    {
+      "Name": "2412-PM-LST-02-Rx_Drawing List.xlsx",
+      "ReferenceType": "External",
+      "Nodes": [
+        "cd4f26e16f49421e9dbc966af2c74651"
+      ]
+    }
+  ],
+  "EnableLegacyPolyCurveBehavior": true,
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "3.0.3.7597",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "e5c6a9971eb74841914133332b900119",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 151.96090143992228,
+        "Y": 108.62138567868811
+      },
+      {
+        "Id": "cd4f26e16f49421e9dbc966af2c74651",
+        "Name": "File Path",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -591.6358193726492,
+        "Y": -27.861693511928365
+      },
+      {
+        "Id": "3e512eebc67e413fb0f60edd8b158940",
+        "Name": "String",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": -239.84358940339064,
+        "Y": 327.0127304198258
+      },
+      {
+        "Id": "28399bf74cc34d0f98b2a9c06ac47096",
+        "Name": "Watch",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 673.3265276809749,
+        "Y": 219.34268058637304
+      }
+    ],
+    "Annotations": [
+      {
+        "Id": "12601ae76d9d46aa82ff36278fc38f15",
+        "Title": "เลือก File Excel \r\n",
+        "DescriptionText": "Description <Double click here to edit group description>",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "cd4f26e16f49421e9dbc966af2c74651"
+        ],
+        "HasNestedGroups": false,
+        "Left": -601.6358193726492,
+        "Top": -143.86169351192837,
+        "Width": 581.0,
+        "Height": 257.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": -27.861693511928365,
+        "InitialHeight": 145.0,
+        "TextblockHeight": 106.0,
+        "Background": "#FFC1D676"
+      },
+      {
+        "Id": "04e5d340437442c181e77d0151da249f",
+        "Title": "กรอกชื่อ Sheet",
+        "DescriptionText": "จำเป็นต้องกรอกชื่อ Sheet ที่มี Designer Name ให้ถูกต้อง\r\n",
+        "IsExpanded": true,
+        "WidthAdjustment": 0.0,
+        "HeightAdjustment": 0.0,
+        "Nodes": [
+          "3e512eebc67e413fb0f60edd8b158940"
+        ],
+        "HasNestedGroups": false,
+        "Left": -249.84358940339064,
+        "Top": 173.0127304198258,
+        "Width": 168.0,
+        "Height": 286.0,
+        "FontSize": 36.0,
+        "GroupStyleId": "00000000-0000-0000-0000-000000000000",
+        "InitialTop": 327.0127304198258,
+        "InitialHeight": 144.99999999999994,
+        "TextblockHeight": 144.0,
+        "Background": "#FFC1D676"
+      }
+    ],
+    "X": 35.49714532108419,
+    "Y": 132.7990327560392,
+    "Zoom": 0.7576305483150145
+  }
+}

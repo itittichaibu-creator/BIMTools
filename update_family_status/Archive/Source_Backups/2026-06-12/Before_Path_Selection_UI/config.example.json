@@ -1,0 +1,13 @@
+{
+  "file_path": "C:\\Path\\To\\ME_Revit Family Control.xlsx",
+  "output_path": "C:\\Path\\To\\ME_Revit Family Control_Automated.xlsx",
+  "sheet_name": "MTC_Library ME_R24",
+  "log_sheet_name": "Update Log",
+  "main_lib_path": "R:\\01_MTC_Library\\MTC R24 (Update)\\03_ME_Library",
+  "dev_lib_path": "R:\\05_MTC_Library Development\\MTC R24\\03_ME_Library",
+  "allowed_extensions": [
+    ".rfa",
+    ".rvt",
+    ".csv"
+  ]
+}

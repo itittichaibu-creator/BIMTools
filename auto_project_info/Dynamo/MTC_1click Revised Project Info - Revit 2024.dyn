@@ -1,0 +1,112 @@
+{
+  "Uuid": "d5f8a9af-14aa-419e-a506-a3e32c01289a",
+  "IsCustomNode": false,
+  "Description": "สามารถกดใช้ผ่าน Dynamo Player ได้เลย เพื่อทำเลือกไฟล์ ExcelDrawing List มาอัพเดตชื่อ Designer ใน Project Information โดยอัตโนมัติ",
+  "Name": "MTC_1click Revised Project Info - Revit 2024",
+  "ElementResolver": {
+    "ResolutionMap": {}
+  },
+  "Inputs": [],
+  "Outputs": [],
+  "Nodes": [
+    {
+      "ConcreteType": "PythonNodeModels.PythonNode, PythonNodeModels",
+      "Code": "import clr\r\nimport sys\r\n\r\n# 1. Import Revit API & Services\r\nclr.AddReference('RevitAPI')\r\nfrom Autodesk.Revit.DB import *\r\n\r\nclr.AddReference(\"RevitServices\")\r\nimport RevitServices\r\nfrom RevitServices.Persistence import DocumentManager\r\nfrom RevitServices.Transactions import TransactionManager\r\n\r\n# 2. Import Windows Forms สำหรับ UI เลือกไฟล์\r\nclr.AddReference('System.Windows.Forms')\r\nfrom System.Windows.Forms import OpenFileDialog, DialogResult\r\n\r\n# 3. Import Excel Interop\r\nclr.AddReference(\"Microsoft.Office.Interop.Excel\")\r\nimport Microsoft.Office.Interop.Excel as Excel\r\n\r\n# เตรียมข้อมูลเบื้องต้น\r\ndoc = DocumentManager.Instance.CurrentDBDocument\r\nproject_info = doc.ProjectInformation\r\n\r\n# --- ส่วนที่ 1: UI เลือกไฟล์ Excel ---\r\nfile_path = \"\"\r\ndialog = OpenFileDialog()\r\ndialog.Filter = \"Excel files (*.xlsx)|*.xlsx|All files (*.*)|*.*\"\r\ndialog.Title = \"กรุณาเลือกไฟล์ Excel สำหรับข้อมูลผู้ออกแบบ\"\r\n\r\nif dialog.ShowDialog() == DialogResult.OK:\r\n    file_path = dialog.FileName\r\n\r\nif not file_path:\r\n    OUT = \"ยกเลิกการเลือกไฟล์\"\r\n    sys.exit()\r\n\r\n# --- ส่วนที่ 2: อ่านข้อมูลจาก Excel และ Update Revit ---\r\nexcel_app = Excel.ApplicationClass()\r\n# ตั้งค่าให้ทำงานเบื้องหลัง (ไม่ต้องเปิดหน้าต่าง Excel)\r\nexcel_app.Visible = False  \r\n\r\ntry:\r\n    workbook = excel_app.Workbooks.Open(file_path)\r\n    \r\n    # อ่านชื่อ Sheet ทั้งหมดจาก Excel\r\n    sheet_names = [ws.Name for ws in workbook.Worksheets]\r\n    \r\n    # สร้าง UI ให้ User เลือก Sheet\r\n    clr.AddReference('System.Drawing')\r\n    from System.Drawing import Point, Size\r\n    from System.Windows.Forms import Form, ComboBox, ComboBoxStyle, Button, Label, FormStartPosition\r\n    \r\n    class SheetSelectForm(Form):\r\n        def __init__(self, sheets):\r\n            self.Text = \"MTC Project Info Tools - Select Sheet\"\r\n            self.Size = Size(320, 160)\r\n            self.StartPosition = FormStartPosition.CenterScreen\r\n            \r\n            lbl = Label()\r\n            lbl.Text = \"กรุณาเลือก Sheet ที่ต้องการดึงข้อมูล:\"\r\n            lbl.Location = Point(20, 20)\r\n            lbl.AutoSize = True\r\n            \r\n            self.cmb = ComboBox()\r\n            self.cmb.Location = Point(20, 45)\r\n            self.cmb.Size = Size(260, 25)\r\n            self.cmb.DropDownStyle = ComboBoxStyle.DropDownList\r\n            for s in sheets:\r\n                self.cmb.Items.Add(s)\r\n            \r\n            # ให้พยายามเลือก sheet \"Eng name\" เป็นค่าเริ่มต้นถ้ามี\r\n            if \"Eng name\" in sheets:\r\n                self.cmb.SelectedIndex = sheets.index(\"Eng name\")\r\n            elif sheets:\r\n                self.cmb.SelectedIndex = 0\r\n                \r\n            btn = Button()\r\n            btn.Text = \"ตกลง\"\r\n            btn.Location = Point(205, 80)\r\n            btn.DialogResult = DialogResult.OK\r\n            \r\n            self.Controls.Add(lbl)\r\n            self.Controls.Add(self.cmb)\r\n            self.Controls.Add(btn)\r\n            self.AcceptButton = btn\r\n            \r\n    form = SheetSelectForm(sheet_names)\r\n    if form.ShowDialog() == DialogResult.OK:\r\n        target_sheet = form.cmb.SelectedItem\r\n    else:\r\n        workbook.Close(False)\r\n        OUT = \"ยกเลิกการเลือก Sheet\"\r\n        sys.exit()\r\n\r\n    worksheet = workbook.Worksheets[target_sheet]\r\n    \r\n    # เริ่ม Transaction ใน Revit\r\n    TransactionManager.Instance.EnsureInTransaction(doc)\r\n    \r\n    results = []\r\n    # วนลูปอ่านตั้งแต่แถวที่ 4 เป็นต้นไป (ตามรูปภาพ)\r\n    # สมมติว่าอ่านถึงแถวที่ 100 (หรือปรับตามต้องการ)\r\n    for row in range(4, 100):\r\n        # Col A (1): Parameter Name (เช่น Architect 1)\r\n        param_name = worksheet.Cells[row, 1].Value2\r\n        # Col B (2): Thai Name\r\n        thai_name = worksheet.Cells[row, 4].Value2\r\n        # Col D (4): Id (License No.\r\n        license_id = worksheet.Cells[row, 3].Value2\r\n        \r\n        if not param_name: continue # ถ้าชื่อตำแหน่งว่างให้ข้ามแถวนั้น\r\n        \r\n        # กรองข้อมูลและนำไปกรอกใน Revit\r\n        # 1. กรอกชื่อภาษาไทย (Thai Name)\r\n        p1 = project_info.LookupParameter(str(param_name))\r\n        if p1:\r\n            p1.Set(str(thai_name) if thai_name else \"\")\r\n            \r\n        # 2. กรอกเลขใบอนุญาต (License No.)\r\n        # สร้างชื่อ Parameter ตามเงื่อนไข: ชื่อตำแหน่ง + \" License No.\"\r\n        license_param_name = str(param_name) + \" License No.\"\r\n        p2 = project_info.LookupParameter(license_param_name)\r\n        if p2:\r\n            p2.Set(str(license_id) if license_id else \"\")\r\n            \r\n        results.append(\"Updated: \" + str(param_name))\r\n\r\n    TransactionManager.Instance.TransactionTaskDone()\r\n    workbook.Close(False)\r\n    OUT = results\r\n\r\nexcept Exception as ex:\r\n    OUT = \"เกิดข้อผิดพลาด: \" + str(ex)\r\n\r\nfinally:\r\n    # สำคัญ: ต้องปิดกระบวนการ Excel ในเครื่องเสมอ\r\n    excel_app.Quit()",
+      "Engine": "IronPython2",
+      "EngineName": "IronPython2",
+      "VariableInputPorts": true,
+      "Id": "e5c6a9971eb74841914133332b900119",
+      "NodeType": "PythonScriptNode",
+      "Inputs": [
+        {
+          "Id": "096f141e7c3d45d0b33dec9f3e1d1565",
+          "Name": "IN[0]",
+          "Description": "Input #0",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Outputs": [
+        {
+          "Id": "c933e34091714067b1bc5dab561bc82f",
+          "Name": "OUT",
+          "Description": "Result of the python script",
+          "UsingDefaultValue": false,
+          "Level": 2,
+          "UseLevels": false,
+          "KeepListStructure": false
+        }
+      ],
+      "Replication": "Disabled",
+      "Description": "Runs an embedded Python script."
+    }
+  ],
+  "Connectors": [],
+  "Dependencies": [],
+  "NodeLibraryDependencies": [],
+  "Thumbnail": "",
+  "GraphDocumentationURL": null,
+  "ExtensionWorkspaceData": [
+    {
+      "ExtensionGuid": "28992e1d-abb9-417f-8b1b-05e053bee670",
+      "Name": "Properties",
+      "Version": "2.19",
+      "Data": {}
+    },
+    {
+      "ExtensionGuid": "DFBD9CC0-DB40-457A-939E-8C8555555A9D",
+      "Name": "Generative Design",
+      "Version": "6.1",
+      "Data": {}
+    }
+  ],
+  "Author": "METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD",
+  "Linting": {
+    "activeLinter": "None",
+    "activeLinterId": "7b75fb44-43fd-4631-a878-29f4d5d8399a",
+    "warningCount": 0,
+    "errorCount": 0
+  },
+  "Bindings": [],
+  "View": {
+    "Dynamo": {
+      "ScaleFactor": 1.0,
+      "HasRunWithoutCrash": true,
+      "IsVisibleInDynamoLibrary": true,
+      "Version": "2.19.3.6394",
+      "RunType": "Manual",
+      "RunPeriod": "1000"
+    },
+    "Camera": {
+      "Name": "_Background Preview",
+      "EyeX": -17.0,
+      "EyeY": 24.0,
+      "EyeZ": 50.0,
+      "LookX": 12.0,
+      "LookY": -13.0,
+      "LookZ": -58.0,
+      "UpX": 0.0,
+      "UpY": 1.0,
+      "UpZ": 0.0
+    },
+    "ConnectorPins": [],
+    "NodeViews": [
+      {
+        "Id": "e5c6a9971eb74841914133332b900119",
+        "Name": "Python Script",
+        "IsSetAsInput": false,
+        "IsSetAsOutput": false,
+        "Excluded": false,
+        "ShowGeometry": true,
+        "X": 331.528588540495,
+        "Y": 126.12168755256869
+      }
+    ],
+    "Annotations": [],
+    "X": -247.30653792045879,
+    "Y": 68.6259803740505,
+    "Zoom": 1.13758205229474
+  }
+}

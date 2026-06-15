@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [VERSION] This manifest is for Navisworks 2023 only. -->
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Navisworks" Name="NavisworksClashReporter2023" Description="Export Clash Data to Excel - Navisworks 2023" AppVersion="1.0.0" ProductType="Application" SupportedLocales="Enu">
+  <Components Description="Navisworks 2023">
+    <!-- [VERSION] Change SeriesMin/SeriesMax only when creating a package for another Navisworks release. -->
+    <RuntimeRequirements OS="Win64" Platform="NAVMAN|NAVSIM" SeriesMin="Nw20" SeriesMax="Nw20" />
+    <!-- [DO NOT EDIT] ModuleName must exactly match the DLL location inside the .bundle folder. -->
+    <ComponentEntry AppName="NavisworksClashReporter2023" AppType="ManagedPlugin" ModuleName="./Contents/2023/NavisworksClashReporter.dll" />
+  </Components>
+</ApplicationPackage>

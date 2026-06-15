@@ -1,0 +1,20 @@
+﻿RevitFamilyCombinedExtractor
+
+
+library
+C#
+.cs
+G:\It Ex\Handover\BIM Tools\RevitFamilyCombinedExtractor\CSharp\Revit2025\obj\Debug\net8.0-windows\
+RevitFamilyCombinedExtractor
+none
+false
+TRACE;DEBUG;NET;NET8_0;NETCOREAPP
+
+327007386
+
+7-669605461
+221-1583825965
+UI\FamilyListWindow.xaml;UI\GuideWindow.xaml;UI\SelectModeWindow.xaml;
+
+False
+

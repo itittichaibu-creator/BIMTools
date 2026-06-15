@@ -1,0 +1,1190 @@
+<!DOCTYPE html> 
+<html lang="th"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>คู่มือการใช้งาน MTC Family Status Tracker</title> 
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet"> 
+    <style> 
+        :root { 
+            --primary: #ec4899; 
+            --primary-hover: #db2777; 
+            --bg: #f3f4f6; 
+            --surface: rgba(255, 255, 255, 0.85); 
+            --text-main: #1f2937; 
+            --text-muted: #4b5563; 
+            --border: #e5e7eb; 
+            --icon-revit: #0284c7; 
+            --icon-navisworks: #16a34a; 
+            --icon-dynamo: #7e22ce; 
+        } 
+ 
+        body { 
+            font-family: 'Prompt', 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px); 
+            background-size: 20px 20px; 
+            color: var(--text-main); 
+            line-height: 1.6; 
+            margin: 0; 
+            padding: 0; 
+        } 
+ 
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 2rem; 
+        } 
+ 
+        header { 
+            text-align: center; 
+            margin-bottom: 3rem; 
+            padding-bottom: 2rem; 
+            border-bottom: 1px solid var(--border); 
+        } 
+ 
+        h1 { 
+            font-size: 3rem; 
+            background: linear-gradient(to right, #f472b6, #fb7185, #f87171); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            margin-bottom: 1rem; 
+        } 
+ 
+        h2 { 
+            font-size: 1.5rem; 
+            color: var(--primary-hover); 
+            border-left: 4px solid var(--primary); 
+            padding-left: 1rem; 
+            margin-top: 2.5rem; 
+            margin-bottom: 1.5rem; 
+        } 
+ 
+        h3 { 
+            font-size: 1.2rem; 
+            color: var(--text-main); 
+            margin-top: 1.5rem; 
+        } 
+ 
+        .card { 
+            background-color: var(--surface); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px); 
+            border-radius: 12px; 
+            padding: 1.5rem 2rem; 
+            margin-bottom: 1.5rem; 
+            border: 1px solid var(--border); 
+            box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.1), 0 2px 4px -1px rgba(236, 72, 153, 0.06); 
+            transition: transform 0.2s ease, box-shadow 0.2s ease; 
+        } 
+ 
+        .card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 15px -3px rgba(236, 72, 153, 0.15), 0 4px 6px -2px rgba(236, 72, 153, 0.05); 
+            border-color: var(--primary); 
+        } 
+ 
+        .badge { 
+            display: inline-block; 
+            padding: 0.25rem 0.75rem; 
+            border-radius: 9999px; 
+            font-size: 0.875rem; 
+            font-weight: 600; 
+            margin-right: 0.5rem; 
+            background-color: rgba(236, 72, 153, 0.1); 
+            color: var(--primary-hover); 
+            border: 1px solid rgba(236, 72, 153, 0.3); 
+        } 
+ 
+        .badge-success { background-color: rgba(16, 185, 129, 0.15); color: #059669; border-color: rgba(16, 185, 129, 0.4); } 
+        .badge-warning { background-color: rgba(245, 158, 11, 0.15); color: #d97706; border-color: rgba(245, 158, 11, 0.4); } 
+        .badge-danger { background-color: rgba(239, 68, 68, 0.15); color: #dc2626; border-color: rgba(239, 68, 68, 0.4); } 
+ 
+        ul { 
+            list-style-type: none; 
+            padding-left: 0; 
+        } 
+ 
+        li { 
+            position: relative; 
+            padding-left: 1.5rem; 
+            margin-bottom: 0.75rem; 
+            color: var(--text-main); 
+        } 
+ 
+        li::before { 
+            content: "•"; 
+            position: absolute; 
+            left: 0; 
+            color: var(--primary); 
+            font-size: 1.5rem; 
+            line-height: 1; 
+            top: -2px; 
+        } 
+ 
+        strong { 
+            color: var(--primary-hover); 
+        } 
+ 
+        .code-block { 
+            background-color: #FFE8E8; 
+            padding: 1rem; 
+            border-radius: 8px; 
+            font-family: monospace; 
+            color: #d9534f; 
+            margin: 1rem 0; 
+            border: 1px solid var(--border); 
+            display: block; 
+        } 
+ 
+        .step-number { 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+            width: 28px; 
+            height: 28px; 
+            background-color: var(--primary); 
+            color: white; 
+            border-radius: 50%; 
+            font-weight: bold; 
+            margin-right: 0.75rem; 
+            font-size: 0.9rem; 
+            flex-shrink: 0; 
+        } 
+ 
+        .flex-row { 
+            display: flex; 
+            align-items: flex-start; 
+            margin-bottom: 1rem; 
+        } 
+
+        /* Simulation CSS */
+        .sim-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .sim-side {
+            flex: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            background-color: #ffffff;
+        }
+        .sim-header-left {
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        .sim-header-right {
+            color: #059669;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        .row-changed {
+            background-color: rgba(253, 224, 71, 0.3) !important;
+        }
+        .row-changed td:first-child {
+            border-left: 3px solid #eab308 !important;
+        }
+        .row-new {
+            background-color: rgba(59, 130, 246, 0.1) !important;
+        }
+        .row-new td:first-child {
+            border-left: 3px solid #3b82f6 !important;
+        }
+        .row-cancelled td {
+            color: #9ca3af;
+            text-decoration: line-through;
+        }
+        .badge-sim {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none !important;
+        }
+        .b-green { background-color: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .b-purple { background-color: rgba(147, 51, 234, 0.15); color: #7e22ce; border: 1px solid rgba(147, 51, 234, 0.3); }
+        .b-orange { background-color: rgba(249, 115, 22, 0.15); color: #c2410c; border: 1px solid rgba(249, 115, 22, 0.3); }
+        .b-red { background-color: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .b-gray { background-color: rgba(107, 114, 128, 0.15); color: #4b5563; border: 1px solid rgba(107, 114, 128, 0.3); }
+
+        .verdict-box {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.5;
+        }
+        .v-green { background-color: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: #065f46; }
+        .v-blue { background-color: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); color: #1e3a8a; }
+        .v-red { background-color: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #991b1b; }
+        .v-gray { background-color: rgba(107, 114, 128, 0.1); border: 1px solid rgba(107, 114, 128, 0.3); color: #374151; }
+
+        @media (max-width: 640px) {
+            .sim-container {
+                flex-direction: column;
+            }
+        }
+
+        /* ── Table styles ── */
+        .tbl { border-collapse: collapse; width: 100%; }
+        .tbl th { background: rgba(236,72,153,0.1); padding: 0.6rem 1rem; text-align: left; font-weight: 600; }
+        .tbl td { padding: 0.5rem 1rem; border-bottom: 1px solid #e5e7eb; }
+        .tbl-muted { color: var(--text-muted); }
+
+        /* ── Sim table cell ── */
+        .sim-table th { text-align: left; padding: 0.5rem; color: #4b5563; border-bottom: 2px solid #e5e7eb; font-weight: 600; }
+        .sim-table td { padding: 0.5rem; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+
+        /* ── Scenario titles ── */
+        .scenario-title { color: var(--primary-hover); font-weight: 600; }
+
+        /* ── Group label ── */
+        .group-label { color: var(--text-muted); font-weight: 600; margin-bottom: 1rem; }
+
+        /* ── Section divider ── */
+        .section-divider { border: none; border-top: 1px solid #e5e7eb; margin: 2rem 0; }
+
+        /* ── Info box (blue) ── */
+        .info-box { background-color: rgba(2,132,199,0.08); padding: 1.5rem; border-radius: 8px; margin-top: 1.5rem; border: 1px solid rgba(2,132,199,0.3); color: var(--icon-revit); font-weight: 500; }
+
+        /* ── Warning box ── */
+        .warning-box { background: rgba(245,158,11,0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid rgba(245,158,11,0.3); }
+
+        /* ── Card accent borders ── */
+        .card-danger { border-left: 4px solid #dc2626; }
+        .card-success { border-color: rgba(16,185,129,0.5); }
+        .card-primary { border-color: rgba(236,72,153,0.3); }
+
+        /* ── Checklist item ── */
+        .checklist { color: var(--text-muted); list-style-type: none; padding-left: 0; margin: 0; }
+        .checklist li { margin-bottom: 0.75rem; }
+        .checklist li:last-child { margin-bottom: 0; }
+
+        /* ── Case A/B sub-headers ── */
+        .case-header-success { margin-top: 1.5rem; color: #059669; font-weight: 600; }
+        .case-header-danger { margin-top: 1.5rem; color: #dc2626; font-weight: 600; }
+
+        /* ── Config code block ── */
+        .config-code { white-space: pre; }
+
+        /* ── Case highlight box ── */
+        .case-box { margin-top: 0.75rem; padding: 1rem; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+        .case-row { margin-bottom: 0.75rem; }
+        .case-row:last-child { margin-bottom: 0; }
+    </style> 
+</head> 
+<body> 
+    <div class="container"> 
+        <header> 
+            <h1>คู่มือการใช้งาน MTC Family Status Tracker</h1> 
+            <p style="color: var(--text-muted); font-size: 1.1rem;">สคริปต์อัตโนมัติสำหรับตรวจสอบและอัปเดตสถานะไฟล์ Family ลงใน Excel</p> 
+        </header> 
+ 
+        <section> 
+            <h2>1. ภาพรวมการทำงาน (Overview)</h2> 
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">สคริปต์ Python แบบ Standalone ที่สร้างมาเพื่อแก้ปัญหาการอัปเดตสถานะไฟล์แบบแมนนวล (Manual) ช่วยให้สามารถสแกนหาไฟล์ Family (<code>.rfa</code>, <code>.rvt</code>) ในเซิร์ฟเวอร์ และนำมาเทียบกับฐานข้อมูลตาราง Excel พร้อมลงวันที่อัปเดตล่าสุด สร้าง Log อย่างเป็นระบบ และจัดระเบียบสีข้อความได้ 100%</p> 
+        </section> 
+ 
+        <section> 
+            <h2>2. วิธีการนำไปใช้งาน (User Manual)</h2> 
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">เนื่องจากเป็นสคริปต์แยก จึงไม่จำเป็นต้องรันผ่าน Revit สามารถรันได้จากทุกเครื่องที่มี Python และ Excel ติดตั้งอยู่:</p> 
+             
+            <div class="card card-primary"> 
+                <h3><span class="badge badge-success">ขั้นตอนการรันสคริปต์</span></h3> 
+                <div class="flex-row"><div class="step-number">1</div><div><strong>ตรวจสอบการตั้งค่า:</strong> เปิดไฟล์ <code>config.json</code> ด้วย Notepad หรือ VS Code แล้วตรวจสอบ Path ของไฟล์ Excel และโฟลเดอร์ Library ให้ตรงกับเครื่องปัจจุบัน โดยไม่ต้องแก้ Source Code</div></div> 
+                <div class="flex-row"><div class="step-number">2</div><div><strong>กดรันระบบ:</strong> ดับเบิ้ลคลิกไฟล์ <code>Run_Revit_Tracker.bat</code></div></div> 
+                <div class="flex-row"><div class="step-number">3</div><div><strong>การทำงานเบื้องหลัง:</strong> หน้าต่างสีดำ (Command Prompt) จะเด้งขึ้นมาบอกสถานะ สคริปต์จะทำการเปิด Excel อยู่เบื้องหลังแบบซ่อนตัว (Invisible) แบ็คอัพไฟล์ สแกนข้อมูล และเขียนทับให้เองทั้งหมด</div></div> 
+                <div class="flex-row"><div class="step-number">4</div><div><strong>ผลลัพธ์:</strong> เมื่อการทำงานสิ้นสุด จะมีแจ้งเตือนว่า อัปเดตไปกี่ไฟล์ เพิ่มไฟล์ใหม่กี่ไฟล์ และหาไม่พบกี่ไฟล์ และหน้าต่างจะปิดไปเอง</div></div> 
+            </div> 
+        </section> 
+ 
+        <section> 
+            <h2>3. คู่มือสำหรับนักพัฒนา (Developer Guide)</h2> 
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">สคริปต์ชุดนี้ถูกเขียนขึ้นมาเพื่อรองรับปัญหาต่างๆ ของ Windows & Excel อย่างรัดกุม:</p> 
+             
+            <div class="card"> 
+                <h3><span class="badge badge-warning">1</span> การเชื่อมต่อ Excel (win32com.client)</h3> 
+                <ul> 
+                    <li>ใช้ไลบรารี COM ในการเชื่อมต่อ ทำให้เราสามารถ <strong>จำลองการใช้งาน Excel เสมือนมีคนเข้าไปกดจริงๆ</strong> </li> 
+                    <li>รองรับการใส่สี (Conditional Formatting), การใส่ Group แถว และการจัดหน้ากระดาษ ซึ่งไลบรารีทั่วไปทำไม่ได้</li> 
+                </ul> 
+            </div> 
+ 
+            <div class="card"> 
+                <h3><span class="badge badge-danger">2</span> ระบบกำจัดซอมบี้ (Zombie Process Killer)</h3> 
+                <ul> 
+                    <li>หากเกิด Error กลางคัน หรือคนพยายามฝืนปิดโปรแกรม มักจะทำให้ <code>EXCEL.EXE</code> ติดค้างอยู่ในระบบ Background</li> 
+                    <li>สคริปต์มีฟังก์ชันในการจดจำรหัส <strong>PID (Process ID)</strong> เฉพาะของ Excel ตัวที่มันเปิดขึ้นมาเท่านั้น</li> 
+                    <li>เมื่อทำงานจบ หรือติด Error มันจะใช้คำสั่ง Taskkill ทำลายเฉพาะ PID ตัวนั้นทิ้งแบบ <em>Sniper Kill</em> ทำให้ไม่กระทบกับไฟล์ Excel งานอื่นๆ ที่ผู้ใช้อาจจะเปิดทิ้งไว้อยู่</li> 
+                </ul> 
+            </div> 
+        </section> 
+ 
+        <section> 
+            <h2>4. ประโยชน์และการประยุกต์ใช้ (Benefits)</h2> 
+            <div class="card card-success"> 
+                <ul> 
+                    <li><strong>ลดข้อผิดพลาดจากมนุษย์ (Zero Human Error):</strong> วันที่อัปเดต (Modified Date) และสถานะถูกดึงมาจากระบบไฟล์โดยตรง ทำให้มีความแม่นยำสูง 100%</li> 
+                    <li><strong>ตรวจสอบย้อนหลังได้ (Audit Trail):</strong> ทุกการรัน จะมีการเขียนประวัติ (Log) ลงในชีต <code>Update Log</code> อย่างละเอียด เพื่อให้รู้ว่าใครหรือโปรแกรมลบไฟล์อะไรออกไปตอนไหน</li> 
+                    <li><strong>การนำไปต่อยอด:</strong> ควรนำไฟล์ <code>Run_Revit_Tracker.bat</code> ไปผูกติดกับ <strong>Windows Task Scheduler</strong> เพื่อให้รันในเวลา 02:00 น. ของทุกคืน ทำให้ตารางฐานข้อมูลอัปเดตตลอดเวลาโดยไม่ต้องใช้คน</li> 
+                </ul> 
+            </div> 
+        </section> 
+
+        <section>
+            <h2>5. เงื่อนไขและ Logic การเปรียบเทียบสถานะ (Status Condition Logic)</h2>
+            
+            <div class="card">
+                <h3><span class="badge badge-success">ขั้นตอนที่ 1: สแกนหาไฟล์จาก Drive</span></h3>
+                <p>โปรแกรมจะสแกนหาไฟล์ใน 2 โฟลเดอร์ที่ตั้งค่าไว้ และกำหนดสถานะตั้งต้น (Initial Status) ดังนี้:</p>
+                <ul>
+                    <li>ไฟล์ใน <code>MAIN_LIB_PATH</code> (เช่น R:\01_MTC_Library\...) &rarr; สถานะ: <strong>"In Main Library"</strong></li>
+                    <li>ไฟล์ใน <code>DEV_LIB_PATH</code> (เช่น R:\05_MTC_Library Development\...) &rarr; สถานะ: <strong>"Under Dev"</strong></li>
+                    <li>ไฟล์ที่มีพาธระบุโฟลเดอร์ชื่อ <code>cancel</code> (ไม่ว่าจะเป็นตัวพิมพ์เล็กหรือใหญ่) &rarr; สถานะ: <strong>"Cancelled"</strong> <br><span style="color: var(--text-muted); font-size: 0.9em;">(เงื่อนไขนี้สำคัญที่สุดและจะ Override สองข้อด้านบน)</span></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><span class="badge badge-warning">ขั้นตอนที่ 2: เปรียบเทียบกับรายการใน Excel</span></h3>
+                
+                <h4 class="case-header-success">Case A — ✅ พบไฟล์บน Drive</h4>
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>เงื่อนไข</th>
+                            <th>ผลลัพธ์</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>old_status = "Waiting for Review" AND new_status from drive = "Under Dev"</td>
+                            <td>คงไว้เป็น <strong>"Waiting for Review"</strong> (Protected — ไม่ถูก Override)</td>
+                        </tr>
+                        <tr>
+                            <td>old_status = "Approve" หรือ "Approved" AND new_status from drive = "Under Dev"</td>
+                            <td>คงไว้เป็น <strong>Approve/Approved</strong> (Protected — ไม่ถูก Override)</td>
+                        </tr>
+                        <tr>
+                            <td>old_status หรือ old_date ต่างจากข้อมูลบน Drive</td>
+                            <td>อัปเดต Status + Date ทันที + บันทึก Log ว่า <strong>"Updated"</strong></td>
+                        </tr>
+                        <tr>
+                            <td>ทุกอย่างเหมือนเดิม</td>
+                            <td>ไม่ทำอะไร (Skip)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 class="case-header-danger">Case B — ❌ ไม่พบไฟล์บน Drive</h4>
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>Status ปัจจุบันใน Excel</th>
+                            <th>โปรแกรมจะทำอะไร</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>"To be Created"</td>
+                            <td>ไม่แตะ (รู้อยู่แล้วว่ายังไม่มีไฟล์)</td>
+                        </tr>
+                        <tr>
+                            <td>"Cancelled"</td>
+                            <td>ไม่แตะ (ยกเลิกไปแล้ว)</td>
+                        </tr>
+                        <tr>
+                            <td>"File Not Found"</td>
+                            <td>ไม่แตะ (รู้อยู่แล้ว)</td>
+                        </tr>
+                        <tr>
+                            <td>อื่นๆ ทั้งหมด</td>
+                            <td>เปลี่ยนเป็น <strong>"File Not Found"</strong> + บันทึก Log ว่า <strong>"Missing"</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h3>🧪 จำลองผลลัพธ์จริง (Simulation)</h3>
+                <p style="margin-bottom: 2rem; color: var(--text-main);">ตัวอย่างด้านล่างแสดงให้เห็นว่า Excel จะมีหน้าตาอย่างไร <strong>ก่อนและหลัง</strong> การรันโปรแกรม ในแต่ละสถานการณ์ที่เป็นไปได้</p>
+
+                <h4 class="scenario-title">กรณีที่ 1 — ไฟล์ถูกย้ายจาก Dev ไปยัง Main Library</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-AHU-001.rfa</td><td><span class="badge-sim b-purple">Under Dev</span></td><td>12-Jan-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-AHU-001.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>03-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-green">
+                    <strong>โปรแกรมตรวจพบว่า Status และ Date เปลี่ยน &rarr; อัปเดตทั้งคู่ทันที</strong><br>
+                    บันทึก Log: Action = Updated | Old: Under Dev &rarr; New: In Main Library
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 2 — ไฟล์ยังอยู่ใน Dev แต่มีคนกด Approve ไว้แล้ว (Protected)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-010.rfa</td><td><span class="badge-sim b-green">Approved</span></td><td>01-Mar-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-010.rfa</td><td><span class="badge-sim b-green">Approved</span></td><td>01-Mar-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-blue">
+                    <strong>แม้ Drive จะรายงานว่าไฟล์อยู่ใน Dev &rarr; โปรแกรมป้องกัน Approved ไว้</strong><br>
+                    Status คงเดิม ไม่มีการบันทึก Log ใดๆ
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 3 — ไฟล์ยังอยู่ใน Dev แต่รอ Review อยู่ (Protected)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-PUMP-003.rfa</td><td><span class="badge-sim b-orange">Waiting for Review</span></td><td>15-Apr-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-PUMP-003.rfa</td><td><span class="badge-sim b-orange">Waiting for Review</span></td><td>15-Apr-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-blue">
+                    <strong>Status Waiting for Review ได้รับการป้องกันไว้ โปรแกรมจะไม่ Override ลง</strong><br>
+                    เพื่อให้ผู้ตรวจสอบได้ทำการ Review ก่อนเสมอ
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 4 — ไฟล์ถูกลบออกจาก Server ไปแล้ว</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-CHILLER-002.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>20-Nov-24</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-CHILLER-002.rfa</td><td><span class="badge-sim b-red">File Not Found</span></td><td>20-Nov-24</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-red">
+                    <strong>ไม่พบไฟล์บน Drive เลย &rarr; เปลี่ยน Status เป็น File Not Found ทันที</strong><br>
+                    บันทึก Log: Action = Missing | Old: In Main Library &rarr; New: File Not Found
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 5 — ไฟล์ยังไม่ถูกสร้าง (To be Created) (Protected)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-COOLING-TOWER-01.rfa</td><td><span class="badge-sim b-gray">To be Created</span></td><td>—</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-COOLING-TOWER-01.rfa</td><td><span class="badge-sim b-gray">To be Created</span></td><td>—</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-gray">
+                    <strong>To be Created คือการจองชื่อไฟล์ล่วงหน้า โปรแกรมรู้ว่าไฟล์ยังไม่มี</strong><br>
+                    จึงไม่แตะ และไม่บันทึก Log ใดๆ
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 6 — พบไฟล์ใหม่บน Drive ที่ยังไม่มีใน Excel เลย</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-008.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>01-Jan-25</td></tr>
+                                <tr><td>MTC-FCU-009.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>15-Feb-25</td></tr>
+                                <tr><td colspan="3" style="color: #9ca3af; font-style: italic; text-align: center;">[ไม่มีแถวของ MTC-FCU-NEW.rfa]</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-008.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>01-Jan-25</td></tr>
+                                <tr><td>MTC-FCU-009.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>15-Feb-25</td></tr>
+                                <tr class="row-new"><td>MTC-FCU-NEW.rfa <span style="font-size: 0.8rem; margin-left: 0.25rem;">✨ แถวใหม่</span></td><td><span class="badge-sim b-green">In Main Library</span></td><td>08-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-blue">
+                    <strong>ไฟล์ใหม่ถูกแทรกโดยอัตโนมัติในกลุ่ม Sub Category ที่ถูกต้อง</strong><br>
+                    บันทึก Log: Action = Added
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 7 — ไฟล์อยู่ในโฟลเดอร์ cancel บน Server</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-OLD-UNIT.rfa</td><td><span class="badge-sim b-purple">Under Dev</span></td><td>10-Dec-24</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed row-cancelled">
+                                    <td>MTC-OLD-UNIT.rfa</td>
+                                    <td><span class="badge-sim b-gray" style="text-decoration: line-through !important;">Cancelled</span></td>
+                                    <td>10-Dec-24</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-gray" style="margin-bottom: 0;">
+                    <strong>โปรแกรมตรวจพบว่าไฟล์อยู่ในโฟลเดอร์ชื่อ cancel &rarr; บังคับ Status เป็น Cancelled</strong><br>
+                    ข้อความในแถวจะแสดงเป็นตัวเทาและขีดฆ่าตามรูปแบบ Conditional Formatting
+                </div>
+
+                <hr class="section-divider">
+                <div class="group-label" style="margin-top: 2rem;">📌 กลุ่ม: พบไฟล์ — ไม่มีการเปลี่ยนแปลง</div>
+
+                <h4 class="scenario-title">กรณีที่ 8 — ไม่มีอะไรเปลี่ยนแปลงเลย (Skip)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-PUMP-007.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>15-Mar-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-PUMP-007.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>15-Mar-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-gray">
+                    <strong>Status และวันที่เหมือนเดิมทุกอย่าง &rarr; โปรแกรมข้ามแถวนี้ไปโดยสมบูรณ์</strong><br>
+                    ไม่มีการเขียนอะไรลง Excel และไม่มีการบันทึก Log ใดๆ ทั้งสิ้น
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 9 — วันที่เปลี่ยน แต่ Status เดิม (Date-only Update)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-AHU-005.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>01-Jan-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-AHU-005.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>08-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-green">
+                    <strong>Status ไม่เปลี่ยน แต่วันที่บน Drive ถูก Modified ไป &rarr; โปรแกรมอัปเดตเฉพาะวันที่</strong><br>
+                    บันทึก Log: Action = Updated | Status ยังคงเป็น In Main Library
+                </div>
+
+                <hr class="section-divider">
+                <div class="group-label">📌 กลุ่ม: พบไฟล์ — มีการเคลื่อนย้ายหรือ Override</div>
+
+                <h4 class="scenario-title">กรณีที่ 10 — ไฟล์ถูกย้ายจาก Main Library กลับลง Dev (Downgrade) ⚠️</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-015.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>20-Feb-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-FCU-015.rfa</td><td><span class="badge-sim b-purple">Under Dev</span></td><td>08-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-red">
+                    <strong>ไฟล์ถูกย้ายกลับมาอยู่ใน Dev Folder &rarr; Status ถูก Downgrade ลงมาเป็น Under Dev ทันที</strong><br>
+                    ⚠️ ไม่มีการป้องกัน In Main Library จาก Under Dev เพราะกฎป้องกันใช้ได้เฉพาะทิศทางเดียว<br>
+                    บันทึก Log: Action = Updated | Old: In Main Library &rarr; New: Under Dev
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 11 — ไฟล์ที่ Approve แล้ว แต่ Drive อ้างว่าอยู่ Main Library ⚠️</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-VSD-001.rfa</td><td><span class="badge-sim b-green">Approved</span></td><td>10-Apr-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-VSD-001.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>08-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-red">
+                    <strong>⚠️ จุดสำคัญ: กฎป้องกัน Approved ใช้ได้เฉพาะเมื่อ Drive รายงานว่าอยู่ใน Dev เท่านั้น</strong><br>
+                    เมื่อ Drive รายงานว่าอยู่ใน Main Library &rarr; Approved ถูก Override เป็น In Main Library ทันที<br>
+                    บันทึก Log: Action = Updated | Old: Approved &rarr; New: In Main Library
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 12 — Waiting for Review แต่ไฟล์อยู่ใน Main Library แล้ว ⚠️</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-CWP-003.rfa</td><td><span class="badge-sim b-orange">Waiting for Review</span></td><td>15-May-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-CWP-003.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>08-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-red">
+                    <strong>⚠️ กฎป้องกัน Waiting for Review ใช้ได้เฉพาะเมื่อไฟล์อยู่ใน Dev เท่านั้น</strong><br>
+                    เมื่อไฟล์ถูกย้ายเข้า Main Library &rarr; Status ถูก Override เป็น In Main Library ทันที<br>
+                    บันทึก Log: Action = Updated | Old: Waiting for Review &rarr; New: In Main Library
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 13 — Status ถูกป้องกัน แต่วันที่ยังอัปเดตตาม (Partial Protection)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-010.rfa</td><td><span class="badge-sim b-green">Approved</span></td><td>01-Mar-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-FCU-010.rfa</td><td><span class="badge-sim b-green">Approved</span></td><td>08-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-blue">
+                    <strong>Status ถูกป้องกันสำเร็จ &rarr; คงเป็น Approved ตามเดิม</strong><br>
+                    แต่เนื่องจากวันที่บน Drive เปลี่ยน &rarr; วันที่ใน Excel ยังคงถูกอัปเดตตามปกติ<br>
+                    ⚠️ การป้องกันจึงเป็นแบบ 'บางส่วน' — Status ป้องกันได้ แต่ Date ยังเปลี่ยน<br>
+                    บันทึก Log: Action = Updated | Old: Approved &rarr; New: Approved (date changed)
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 14 — อยู่ทั้งใน Main Library และ Dev Library</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-010.rfa</td><td><span class="badge-sim b-green">In Main Library</span></td><td>01-Mar-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-FCU-010.rfa</td><td><span class="badge-sim b-purple">Under Dev</span></td><td>01-Mar-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-blue">
+                    <strong>Status ถูกเปลี่ยนจาก In Main Library &rarr; Under Development</strong><br>
+                    เนื่องจากมีการคัดลอกไฟล์จาก Main Library &rarr; Development Library <br>ระบบจึงให้ Status ถูกเปลี่ยนจากการใช้งานใน Library หลักเป็นอยู่ระหว่างการพัฒนา<br>
+                    บันทึก Log: Action = Updated | Old: In Main Library &rarr; Under Development
+                </div>
+
+                <hr class="section-divider">
+                <div class="group-label">📌 กลุ่ม: ไม่พบไฟล์บน Drive</div>
+
+                <h4 class="scenario-title">กรณีที่ 15 — Waiting for Review แต่ไม่พบไฟล์บน Drive เลย ⚠️</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-PUMP-NEW.rfa</td><td><span class="badge-sim b-orange">Waiting for Review</span></td><td>20-Apr-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-PUMP-NEW.rfa</td><td><span class="badge-sim b-red">File Not Found</span></td><td>20-Apr-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-red">
+                    <strong>⚠️ จุดที่ต้องระวัง: Waiting for Review ไม่ได้รับการป้องกันเมื่อไม่พบไฟล์บน Drive</strong><br>
+                    โปรแกรมจะเขียนทับเป็น File Not Found ทันที ซึ่งอาจทำให้ข้อมูลสถานะการ Review สูญหาย<br>
+                    บันทึก Log: Action = Missing | Old: Waiting for Review &rarr; New: File Not Found<br>
+                    แนะนำ: หากไฟล์อยู่ระหว่าง Review ควรตรวจสอบให้แน่ใจว่าไฟล์ยังอยู่บน Drive
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 16 — Approved แต่ไม่พบไฟล์บน Drive ⚠️</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-AHU-APPROVED.rfa</td><td><span class="badge-sim b-green">Approved</span></td><td>01-Feb-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-changed"><td>MTC-AHU-APPROVED.rfa</td><td><span class="badge-sim b-red">File Not Found</span></td><td>01-Feb-25</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-red">
+                    <strong>⚠️ Approved ไม่ได้รับการป้องกันในกรณีที่ไม่พบไฟล์บน Drive</strong><br>
+                    หากไฟล์ถูกลบหรือย้ายออกจาก Drive โดยไม่ตั้งใจ Status Approved จะถูกเขียนทับ<br>
+                    บันทึก Log: Action = Missing | Old: Approved &rarr; New: File Not Found
+                </div>
+
+                <h4 class="scenario-title">กรณีที่ 17 — ไฟล์ Cancelled และไม่พบบน Drive (Protected)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-cancelled"><td>MTC-OLD-MODEL.rfa</td><td><span class="badge-sim b-gray" style="text-decoration: line-through !important;">Cancelled</span></td><td>10-Dec-24</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-cancelled"><td>MTC-OLD-MODEL.rfa</td><td><span class="badge-sim b-gray" style="text-decoration: line-through !important;">Cancelled</span></td><td>10-Dec-24</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-gray">
+                    <strong>Cancelled ได้รับการป้องกันจากกรณีที่ไม่พบไฟล์บน Drive</strong><br>
+                    ไม่ว่าไฟล์จะยังอยู่บน Drive หรือถูกลบไปแล้ว &rarr; สถานะคงเป็น Cancelled เสมอ<br>
+                    ไม่มีการบันทึก Log ใดๆ
+                </div>
+
+                <hr class="section-divider">
+                <div class="group-label">📌 กลุ่ม: ไฟล์ใหม่ที่ยังไม่มีใน Excel</div>
+
+                <h4 class="scenario-title">กรณีที่ 18 — พบไฟล์ใหม่ใน Dev Folder (Added as Under Dev)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-022.rfa</td><td><span class="badge-sim b-purple">Under Dev</span></td><td>01-Mar-25</td></tr>
+                                <tr><td colspan="3" style="color: #9ca3af; font-style: italic; text-align: center;">[ไม่มีแถวของ MTC-FCU-NEWDEV.rfa]</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td>MTC-FCU-022.rfa</td><td><span class="badge-sim b-purple">Under Dev</span></td><td>01-Mar-25</td></tr>
+                                <tr class="row-new"><td>MTC-FCU-NEWDEV.rfa <span style="font-size: 0.8rem; margin-left: 0.25rem;">✨ แถวใหม่</span></td><td><span class="badge-sim b-purple">Under Dev</span></td><td>08-Jun-26</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-blue">
+                    <strong>ไฟล์ใหม่ที่อยู่ใน Dev Folder ถูกแทรกอัตโนมัติ พร้อม Status เป็น Under Dev</strong><br>
+                    บันทึก Log: Action = Added
+                </div>
+
+                                <h4 class="scenario-title">กรณีที่ 19 — พบไฟล์ใหม่ในโฟลเดอร์ cancel (Added as Cancelled)</h4>
+                <div class="sim-container">
+                    <div class="sim-side">
+                        <div class="sim-header-left">📋 ก่อนรัน (Excel เดิม)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr><td colspan="3" style="color: #9ca3af; font-style: italic; text-align: center;">[ไม่มีแถวของ MTC-OBSOLETE-UNIT.rfa ใน Excel เลย]</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="sim-side">
+                        <div class="sim-header-right">✅ หลังรัน (ผลลัพธ์)</div>
+                        <table class="sim-table">
+                            <thead><tr><th>ชื่อไฟล์</th><th>Status</th><th>วันที่</th></tr></thead>
+                            <tbody>
+                                <tr class="row-new row-cancelled">
+                                    <td>MTC-OBSOLETE-UNIT.rfa <span style="font-size: 0.8rem; margin-left: 0.25rem; text-decoration: none !important; display: inline-block;">✨ แถวใหม่</span></td>
+                                    <td><span class="badge-sim b-gray" style="text-decoration: line-through !important;">Cancelled</span></td>
+                                    <td>08-Jun-26</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="verdict-box v-gray" style="margin-bottom: 0;">
+                    <strong>ไฟล์ใหม่ที่พบในโฟลเดอร์ cancel ถูกแทรกอัตโนมัติ พร้อม Status เป็น Cancelled ทันที</strong><br>
+                    บันทึก Log: Action = Added
+                </div>
+
+            </div>
+            <div class="card">
+                <h3><span class="badge" style="background-color: rgba(2, 132, 199, 0.15); color: var(--icon-revit); border-color: rgba(2, 132, 199, 0.4);">ขั้นตอนที่ 3: ไฟล์ใหม่ที่ยังไม่มีในรายการ Excel (Insert Row Logic)</span></h3>
+                <p style="margin-bottom: 1.5rem;">สำหรับไฟล์ใหม่ที่ไม่เคยมีรายชื่ออยู่ใน Excel มาก่อน โปรแกรมจะใช้กระบวนการ 4 ขั้นตอนเพื่อหาตำแหน่งแทรกบรรทัดที่ถูกต้องที่สุด ดังนี้:</p>
+                
+                <div class="flex-row">
+                    <div class="step-number">1</div>
+                    <div>
+                        <strong>สร้าง "แผนที่" ตำแหน่งหมวดหมู่ (category_map)</strong><br>
+                        ในระหว่างที่สแกน Excel รอบแรก โปรแกรมจะสร้าง Dictionary เพื่อจดจำว่าแต่ละคู่ของ (Category, Sub Category) ตั้งอยู่ที่บรรทัดไหนบ้าง ตัวอย่างเช่น:
+                        <ul style="margin-top: 0.5rem; margin-bottom: 0.5rem; color: var(--text-muted);">
+                            <li>("03 mechanical", "03.01 ahu") &rarr; Row 12</li>
+                            <li>("03 mechanical", "03.02 fan") &rarr; Row 20</li>
+                            <li>("04 electrical", "") &rarr; Row 35</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="flex-row">
+                    <div class="step-number">2</div>
+                    <div>
+                        <strong>จับกลุ่มไฟล์ใหม่ตาม Category</strong><br>
+                        ไฟล์ใหม่ที่ค้นพบจะถูกนำมาจับกลุ่มตามค่า (Family Category, Sub Category) ซึ่งวิเคราะห์ได้จากโครงสร้างโฟลเดอร์ที่จัดเก็บอยู่บน Drive เซิร์ฟเวอร์
+                    </div>
+                </div>
+
+                <div class="flex-row">
+                    <div class="step-number">3</div>
+                    <div style="width: 100%;">
+                        <strong>หาตำแหน่งแทรก (3 กรณี)</strong>
+                        <div class="case-box">
+                            <div class="case-row">
+                                <span class="badge badge-success">Case A ✅</span> <strong>เจอ Sub Category ตรงๆ ใน category_map</strong><br>
+                                <span style="color: var(--text-muted);">&rarr; แทรกใต้แถวนั้น 1 บรรทัดทันที (เช่น "03.01 AHU" อยู่แถว 12 โปรแกรมจะ Insert ที่แถว 13)</span>
+                            </div>
+                            <div class="case-row">
+                                <span class="badge badge-warning">Case B ⚠️</span> <strong>ไม่เจอ Sub Category แต่เจอ Category หลัก</strong><br>
+                                <span style="color: var(--text-muted);">&rarr; หาแถวสุดท้ายของ Category นั้น แล้วแทรกต่อท้าย (เช่น ไม่รู้ว่า Sub Category ไหน แต่รู้ว่าเป็น "03 Mechanical" ก็จะไปต่อท้ายหมวด 03 Mechanical)</span>
+                            </div>
+                            <div class="case-row">
+                                <span class="badge badge-danger">Case C ❌</span> <strong>ไม่เจอทั้ง Category และ Sub Category</strong><br>
+                                <span style="color: var(--text-muted);">&rarr; แทรกที่ท้ายสุดของตารางทั้งหมด</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-row">
+                    <div class="step-number">4</div>
+                    <div>
+                        <strong>ทำไมถึง Insert จากล่างขึ้นบน (reverse=True)</strong><br>
+                        โปรแกรมจะเรียงลำดับกลุ่มข้อมูลใหม่และแทรกจากล่างขึ้นบนเสมอ เพราะทุกครั้งที่มีการ Insert บรรทัดใหม่ ข้อมูลด้านล่างทั้งหมดจะถูกดันลงไป 1 บรรทัด หากเราแทรกจากบนลงล่าง ตำแหน่ง <code>category_map</code> ที่บันทึกไว้ในขั้นตอนที่ 1 จะคลาดเคลื่อนทันที การทำจากล่างขึ้นบนรับประกันว่าบรรทัดที่อยู่ด้านบนตำแหน่งที่กำลังแทรกจะไม่ได้รับผลกระทบใดๆ<br>
+                        <em style="color: var(--primary-hover); display: block; margin-top: 0.5rem;">"เหมือนการเพิ่มหน้ากระดาษในหนังสือ — ถ้าแทรกจากท้ายหนังสือก่อน หน้าที่อยู่ข้างหน้าก็จะไม่ขยับตำแหน่ง"</em>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>ตารางสรุป Status ทั้งหมดในระบบ</h3>
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>ความหมาย</th>
+                            <th>สถานะพิเศษ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>In Main Library</strong></td>
+                            <td>อยู่ใน Library หลัก พร้อมใช้งาน</td>
+                            <td class="tbl-muted">—</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Under Dev</strong></td>
+                            <td>อยู่ระหว่างพัฒนา</td>
+                            <td class="tbl-muted">—</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Waiting for Review</strong></td>
+                            <td>รอการตรวจสอบ</td>
+                            <td>🛡️ Protected</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Approve / Approved</strong></td>
+                            <td>ผ่านการอนุมัติแล้ว</td>
+                            <td>🛡️ Protected</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cancelled</strong></td>
+                            <td>ยกเลิกแล้ว</td>
+                            <td>🛡️ Protected</td>
+                        </tr>
+                        <tr>
+                            <td><strong>To be Created</strong></td>
+                            <td>กำหนดว่าต้องสร้าง แต่ยังไม่มีไฟล์</td>
+                            <td>🛡️ Protected</td>
+                        </tr>
+                        <tr>
+                            <td><strong>File Not Found</strong></td>
+                            <td>ไม่พบไฟล์บน Drive</td>
+                            <td class="tbl-muted">—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>6. แผนการพัฒนาในอนาคต (Future Development Roadmap)</h2>
+            <div class="card">
+                <ul class="checklist">
+                    <li>☐ <strong>Compile สคริปต์ให้เป็น .exe (Standalone) หรือ Revit Add-in</strong><br>เพื่อลดขั้นตอนการตั้งค่า Path และให้ทีมงานใช้งานได้ง่ายขึ้น</li>
+                    <li>☐ <strong>เพิ่ม GUI (Graphical User Interface)</strong><br>ให้เลือก Drive Path, Excel File และ Sheet Name ได้ผ่านหน้าต่างโปรแกรม แทนการแก้ไขโค้ดโดยตรง</li>
+                    <li>☐ <strong>รองรับ Category Filter</strong><br>รันเฉพาะ Discipline ที่ต้องการ เช่น ME, AR, STR โดยไม่ต้องรันทั้งหมด</li>
+                    <li>☐ <strong>ผูกกับ Windows Task Scheduler</strong><br>เพื่อรันอัปเดตอัตโนมัติทุกคืน 02:00 น. โดยไม่ต้องใช้คน</li>
+                    <li>☐ <strong>เพิ่มการแจ้งเตือนอัตโนมัติ</strong><br>ส่ง Notification ทาง Email หรือ Microsoft Teams เมื่อมีไฟล์สถานะ "File Not Found" เกินเกณฑ์ที่กำหนด</li>
+                </ul>
+            </div>
+        </section>
+        
+        <section class="mb-12" id="installation-guide"> 
+        <h2 class="section-title" style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">🔧 คู่มือการติดตั้งและใช้งาน (Installation Guide)</h2> 
+     
+        <div class="card" style="background: white; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 4px solid var(--text-main);"> 
+            <h3 style="color: var(--text-main); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">💻 สำหรับเวอร์ชัน Python (ใช้งานผ่าน Terminal หรือ Batch File)</h3> 
+             
+            <div class="warning-box"> 
+                <strong style="color: #d97706;">⚠️ สถานะปัจจุบัน (Current Status):</strong><br> 
+                <span style="color: var(--text-muted);">ปัจจุบันโปรแกรมตัวนี้ยังไม่มีการ Compile เป็นไฟล์ .exe หรือ Add-in ครับ ยังอยู่ในช่วง <strong>ทดสอบการใช้งานผ่าน Terminal (Command Line)</strong> อยู่ โดยมีแผนการอัปเดตเพื่อ Compile และจัดทำเป็นส่วนขยายในอนาคต</span> 
+            </div> 
+ 
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ update_family_status):</p> 
+            <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;"> 
+                <li><strong>ไฟล์ Python หลัก:</strong> <code>Python\update_family_status.py</code></li> 
+                <li><strong>ไฟล์ตัวเปิดโปรแกรม:</strong> <code>Run_Revit_Tracker.bat</code></li> 
+                <li><strong>ไฟล์ตั้งค่าของเครื่อง:</strong> <code>config.json</code></li>
+                <li><strong>ไฟล์ตัวอย่าง:</strong> <code>config.example.json</code></li>
+            </ul> 
+            <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้งและใช้งาน (แบบทดสอบ):</p> 
+            <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;"> 
+                <li>ตรวจสอบให้แน่ใจว่าเครื่องของคุณติดตั้ง <strong>Python</strong> และ Library ที่เกี่ยวข้องแล้ว</li> 
+                <li>คัดลอก <code>config.example.json</code> เป็น <code>config.json</code> หากยังไม่มี แล้วแก้ Path ในไฟล์นี้ให้ตรงกับเครื่อง</li>
+                <li>ไม่ต้องแก้ Path ภายใน <code>Run_Revit_Tracker.bat</code> เพราะ Batch จะค้นหา Python Script จากตำแหน่งของตัวเอง</li>
+                <li>ดับเบิ้ลคลิก <code>Run_Revit_Tracker.bat</code> เพื่อสั่งรันการทำงานผ่าน Terminal</li> 
+            </ol> 
+        </div> 
+    </section> 
+
+    <section>
+            <h2>⚙️ คู่มือการตั้งค่าก่อนใช้งาน (Configuration Guide)</h2>
+            <p style="color: var(--text-main); margin-bottom: 1.5rem;">
+                ก่อนรันสคริปต์ครั้งแรก ให้เปิดไฟล์ <code>config.json</code> ด้วย Notepad หรือ VS Code แล้วแก้ไขค่าต่างๆ ให้ตรงกับเครื่องและโครงสร้างโฟลเดอร์ของคุณ ไม่ควรแก้ Path ในไฟล์ Python โดยตรง
+            </p>
+
+            <div class="code-block config-code">{
+  "file_path": "C:\\Path\\To\\ME_Revit Family Control.xlsx",
+  "output_path": "C:\\Path\\To\\ME_Revit Family Control_Automated.xlsx",
+  "sheet_name": "MTC_Library ME_R24",
+  "log_sheet_name": "Update Log",
+  "main_lib_path": "R:\\01_MTC_Library\\MTC R24 (Update)\\03_ME_Library",
+  "dev_lib_path": "R:\\05_MTC_Library Development\\MTC R24\\03_ME_Library",
+  "allowed_extensions": [".rfa", ".rvt", ".csv"]
+}</div>
+
+            <div class="card">
+                <h3 style="margin-top: 0.5rem;"><span class="badge badge-warning">ต้องแก้ไข</span> file_path — ไฟล์ Excel ต้นฉบับ</h3>
+                <p>Path เต็มของไฟล์ Excel ที่เป็น "ต้นฉบับ" ซึ่งโปรแกรมจะอ่านข้อมูลรายชื่อ Family จากที่นี่ก่อนเสมอ โดยจะไม่ทำการเขียนทับไฟล์นี้โดยตรง</p>
+                <div style="color: var(--text-muted); margin-top: 0.5rem;">
+                    ► ให้แก้ไข Path ให้ตรงกับตำแหน่งจริงของไฟล์ในเครื่องหรือ OneDrive ของคุณ<br>
+                    <span style="display: inline-block; margin-top: 0.25rem;"><strong>Example value:</strong> <code>r"C:\Users\YourName\OneDrive\...\ME_Revit Family Control.xlsx"</code></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top: 0.5rem;"><span class="badge badge-warning">ต้องแก้ไข</span> output_path — ไฟล์ Excel ผลลัพธ์</h3>
+                <p>Path ของไฟล์ Excel ที่โปรแกรมจะสร้างขึ้นมาใหม่ (Copy จาก FILE_PATH) และทำการเขียนสถานะทั้งหมดลงในไฟล์นี้ ทำให้ไฟล์ต้นฉบับไม่ถูกแตะต้อง</p>
+                <div style="color: var(--text-muted); margin-top: 0.5rem;">
+                    ► ตั้งชื่อให้ต่างจาก FILE_PATH เช่น เพิ่ม <code>_Automated</code> ต่อท้าย<br>
+                    <span style="display: inline-block; margin-top: 0.25rem;"><strong>Example value:</strong> <code>r"C:\Users\YourName\OneDrive\...\ME_Revit Family Control_Automated.xlsx"</code></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top: 0.5rem;"><span class="badge badge-warning">ต้องแก้ไข</span> sheet_name — ชื่อ Sheet ข้อมูลหลัก</h3>
+                <p>ชื่อ Sheet (แท็บ) ใน Excel ที่เก็บรายชื่อ Family ทั้งหมด โปรแกรมจะเข้าไปอ่านและเขียนข้อมูลลงใน Sheet นี้</p>
+                <div style="color: var(--text-muted); margin-top: 0.5rem;">
+                    ► ตรวจสอบชื่อ Sheet ให้ตรงทุกตัวอักษร รวมถึงช่องว่างและตัวพิมพ์เล็ก-ใหญ่<br>
+                    <span style="display: inline-block; margin-top: 0.25rem;"><strong>Example value:</strong> <code>"MTC_Library ME_R24"</code></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top: 0.5rem;"><span class="badge badge-success">ไม่จำเป็นต้องแก้</span> log_sheet_name — ชื่อ Sheet บันทึก Log</h3>
+                <p>ชื่อ Sheet ที่โปรแกรมจะสร้างขึ้นมาเองอัตโนมัติ (ถ้ายังไม่มี) เพื่อใช้เก็บประวัติการอัปเดตทุกครั้ง ปกติไม่จำเป็นต้องแก้ไข</p>
+                <div style="color: var(--text-muted); margin-top: 0.5rem;">
+                    ► แก้ไขได้หากต้องการตั้งชื่อ Sheet Log แตกต่างออกไป<br>
+                    <span style="display: inline-block; margin-top: 0.25rem;"><strong>Default value:</strong> <code>"Update Log"</code></span>
+                </div>
+            </div>
+
+            <div class="card card-danger">
+                <h3 style="margin-top: 0.5rem;"><span class="badge badge-danger">สำคัญมาก</span> main_lib_path — โฟลเดอร์ Library หลัก (Server)</h3>
+                <p>Path ของโฟลเดอร์บน Server ที่เก็บ Family ที่พร้อมใช้งานจริงแล้ว ไฟล์ที่พบในโฟลเดอร์นี้จะได้รับ Status เป็น "In Main Library"</p>
+                <div style="color: var(--text-muted); margin-top: 0.5rem;">
+                    ► ต้องชี้ไปที่ Network Drive หรือ Path ที่เครื่องของคุณเข้าถึงได้<br>
+                    ► ถ้า Drive ไม่ได้ถูก Mount จะทำให้โปรแกรมข้ามการสแกนส่วนนี้ไป<br>
+                    <span style="display: inline-block; margin-top: 0.25rem;"><strong>Example value:</strong> <code>r"R:\01_MTC_Library\MTC R24 (Update)\03_ME_Library"</code></span>
+                </div>
+            </div>
+
+            <div class="card card-danger">
+                <h3 style="margin-top: 0.5rem;"><span class="badge badge-danger">สำคัญมาก</span> dev_lib_path — โฟลเดอร์ Library ระหว่างพัฒนา (Server)</h3>
+                <p>Path ของโฟลเดอร์บน Server ที่เก็บ Family ที่ยังอยู่ระหว่างการพัฒนา ไฟล์ที่พบในโฟลเดอร์นี้จะได้รับ Status เป็น "Under Dev"</p>
+                <div style="color: var(--text-muted); margin-top: 0.5rem;">
+                    ► ใช้หลักการเดียวกับ MAIN_LIB_PATH ต้องให้ Drive ถูก Mount ก่อนเสมอ<br>
+                    <span style="display: inline-block; margin-top: 0.25rem;"><strong>Example value:</strong> <code>r"R:\05_MTC_Library Development\MTC R24\03_ME_Library"</code></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top: 0.5rem;"><span class="badge badge-success">ไม่จำเป็นต้องแก้</span> allowed_extensions — นามสกุลไฟล์ที่สแกน</h3>
+                <p>กำหนดว่าโปรแกรมจะสแกนหาไฟล์นามสกุลใดบ้างบน Server ปัจจุบันตั้งค่าให้รองรับ <code>.rfa</code> (Revit Family), <code>.rvt</code> (Revit Project) และ <code>.csv</code></p>
+                <div style="color: var(--text-muted); margin-top: 0.5rem;">
+                    ► แก้ไขได้หากต้องการเพิ่มหรือลดนามสกุลที่ต้องการติดตาม<br>
+                    <span style="display: inline-block; margin-top: 0.25rem;"><strong>Default value:</strong> <code>('.rfa', '.rvt', '.csv')</code></span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p style="margin: 0;">
+                    💡 <strong>เคล็ดลับ:</strong> หลังจากแก้ไข Config แล้ว ให้ทดสอบรันครั้งแรกด้วยการดับเบิ้ลคลิก <code>Run_Revit_Tracker.bat</code> และสังเกตผลลัพธ์ในหน้าต่าง Terminal หากพบข้อความ [ข้อผิดพลาด] ให้ตรวจสอบ Path ที่ตั้งค่าไว้ก่อนเป็นอันดับแรก
+                </p>
+            </div>
+        </section>
+    
+<footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border);"> 
+            <p style="color: black; font-weight: bold; font-size: 1rem;">&copy; METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</p> 
+        </footer> 
+    </div>
+</body> 
+</html>

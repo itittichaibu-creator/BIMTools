@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- [DO NOT EDIT] Current projects use .NET Framework 4.8 for Navisworks compatibility. -->
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>NavisworksClashReporter</AssemblyName>
+    <RootNamespace>NavisworksClashReporter</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- [PATH] If the Navisworks API DLLs are moved, update both HintPath values below. -->
+    <!-- [VERSION] API DLLs must come from the same Navisworks version as this project. -->
+    <Reference Include="Autodesk.Navisworks.Api">
+      <HintPath>lib\NavisworkAPI\Autodesk.Navisworks.Api.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Autodesk.Navisworks.Clash">
+      <HintPath>lib\NavisworkAPI\Autodesk.Navisworks.Clash.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- [DEPENDENCY] When changing a package version, rebuild and confirm its DLL is copied into Release. -->
+    <PackageReference Include="HtmlAgilityPack" Version="1.11.59" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+  </ItemGroup>
+</Project>

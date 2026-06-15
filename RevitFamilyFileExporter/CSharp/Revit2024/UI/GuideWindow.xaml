@@ -1,0 +1,35 @@
+<Window x:Class="RevitFamilyFileExporter.UI.GuideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="คู่มือการใช้งาน (User Manual)" Height="600" Width="700"
+        WindowStartupLocation="CenterScreen" Background="#FFF0F0">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <TextBlock Text="คู่มือ Revit Family File Exporter" FontWeight="Bold" FontSize="18" Foreground="#4A4A4A" Margin="0,0,0,10"/>
+        
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,15,0">
+                <TextBlock Text="ขั้นตอนการใช้งาน" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A"/>
+                <TextBlock Text="1. เลือกโฟลเดอร์ปลายทาง&#x0a;2. เลือกค้นหาตาม Family หรือ Category&#x0a;3. เลือกรายการที่ต้องการแล้วกด SAVE TO FOLDER&#x0a;4. หากมีไฟล์เดิม ให้เลือก Overwrite All, Skip Existing หรือ Cancel" TextWrapping="Wrap" Margin="0,5,0,15"/>
+
+                <TextBlock Text="ผลลัพธ์" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A"/>
+                <TextBlock Text="โปรแกรมจะเปิดเฉพาะ editable Family จาก Active Project และบันทึกเป็นไฟล์ .rfa ชื่อที่ไม่ถูกต้องบน Windows จะถูกปรับอัตโนมัติ และชื่อซ้ำจะเติม _1, _2 ต่อท้าย" TextWrapping="Wrap" Margin="0,5,0,15"/>
+
+                <TextBlock Text="หมายเหตุ" FontWeight="Bold" FontSize="14" Foreground="#4A4A4A"/>
+                <TextBlock Text="System Family, In-place Family และ Family ที่แก้ไขไม่ได้จะไม่ถูกนำมาแสดง การสรุปผลจะแจ้งจำนวน Saved, Overwritten, Skipped และ Failed" TextWrapping="Wrap" Margin="0,5,0,15"/>
+            </StackPanel>
+        </ScrollViewer>
+        
+        <Border Grid.Row="2" Background="#FFF0F0" BorderBrush="#FFC1C1" BorderThickness="0,1,0,0" Padding="15,10,15,0" Margin="0,10,0,0">
+            <Grid>
+                <TextBlock Text="© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD" Foreground="#FF9E9E" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                <Button x:Name="btnClose" Content="CLOSE" Width="120" Height="35" Background="#FF9E9E" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" Click="btnClose_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

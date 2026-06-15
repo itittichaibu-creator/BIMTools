@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [VERSION] This manifest is for Navisworks 2025 only. -->
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Navisworks" Name="NavisworksClashReporter2025" Description="Export Clash Data to Excel - Navisworks 2025" AppVersion="1.0.0" ProductType="Application" SupportedLocales="Enu">
+  <Components Description="Navisworks 2025">
+    <!-- [VERSION] Change SeriesMin/SeriesMax only when creating a package for another Navisworks release. -->
+    <RuntimeRequirements OS="Win64" Platform="NAVMAN|NAVSIM" SeriesMin="Nw22" SeriesMax="Nw22" />
+    <!-- [DO NOT EDIT] ModuleName must exactly match the DLL location inside the .bundle folder. -->
+    <ComponentEntry AppName="NavisworksClashReporter2025" AppType="ManagedPlugin" ModuleName="./Contents/2025/NavisworksClashReporter.dll" />
+  </Components>
+</ApplicationPackage>

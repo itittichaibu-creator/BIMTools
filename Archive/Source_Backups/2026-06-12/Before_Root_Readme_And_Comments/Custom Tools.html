@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTC Custom Tools Handover Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --bg: #f3f4f6;
+            --surface: rgba(255, 255, 255, 0.85);
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #e5e7eb;
+            --icon-revit: #0284c7;
+            --icon-navisworks: #16a34a;
+            --icon-dynamo: #7e22ce;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(to right, #f472b6, #fb7185, #f87171);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 15px -3px rgba(236, 72, 153, 0.1), 0 4px 6px -2px rgba(236, 72, 153, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(236, 72, 153, 0.15), 0 10px 10px -5px rgba(236, 72, 153, 0.04);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .bg-revit { background-color: #e0f2fe; color: var(--icon-revit); border: 1px solid #bae6fd; }
+        .bg-navis { background-color: #dcfce7; color: var(--icon-navisworks); border: 1px solid #bbf7d0; }
+        .bg-dynamo { background-color: #f3e8ff; color: var(--icon-dynamo); border: 1px solid #e9d5ff; }
+        .bg-csharp { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .bg-python { background-color: #fef3c7; color: #d97706; border: 1px solid #fde68a; }
+
+        .card h4 {
+            font-size: 1rem;
+            color: var(--primary-hover);
+            margin: 1.5rem 0 0.5rem 0;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 0.25rem;
+            display: inline-block;
+        }
+
+        .card p, .card ul {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 0;
+        }
+
+        .card ul {
+            padding-left: 1.25rem;
+        }
+
+        .card li {
+            margin-bottom: 0.25rem;
+        }
+
+        .vision-section {
+            background: linear-gradient(135deg, #FF9E9E 0%, #FF8080 100%);
+            border-radius: 16px;
+            padding: 3rem;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.2);
+        }
+
+        .vision-section h2 {
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        .vision-section p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 2rem auto;
+            opacity: 0.9;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MTC Custom Tools Handover</h1>
+            <p class="subtitle">ศูนย์รวมเอกสารและข้อมูลโปรเจกต์ Automation ทั้งหมดที่ถูกพัฒนาขึ้นเพื่อเพิ่มประสิทธิภาพในการทำงานบนระบบ BIM (Revit & Navisworks)</p>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Project 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">1ClickPlot Pro</h3>
+                </div>
+                <div class="badge-container">
+                    <span class="badge bg-revit">Revit</span>
+                    <span class="badge bg-csharp">C# Add-in</span>
+                    <span class="badge bg-python">Python Dynamo</span>
+                </div>
+                
+                <h4>🎯 จุดประสงค์หลัก</h4>
+                <p>แก้ปัญหาการพิมพ์ PDF แบบแมนนวล ที่ผู้ใช้ต้องเปลี่ยนสีเส้นทีละหมวดหมู่ และต้องนั่งพิมพ์ชื่อไฟล์เองทีละแผ่น</p>
+                
+                <h4>⚙️ การทำงาน</h4>
+                <p>โปรแกรมจะเปลี่ยนเส้นเป็นสีดำชั่วคราว, สั่งพิมพ์ผ่าน PDF24, ตรวจจับคิวพิมพ์อัตโนมัติ, นำ Sheet Number มาเปลี่ยนเป็นชื่อไฟล์ (.pdf) และคืนค่าสีโมเดลกลับสู่สภาพเดิมเมื่อเสร็จสิ้น</p>
+                
+                <h4>🚀 การนำไปพัฒนาต่อ</h4>
+                <ul>
+                    <li>อ่านค่า Path ของ PDF24 จาก Windows Registry</li>
+                    <li>เพิ่มฟีเจอร์การอัปโหลดไฟล์ขึ้น BIM 360 อัตโนมัติหลังพริ้นต์เสร็จ</li>
+                </ul>
+            </div>
+
+            <!-- Project 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Auto Project Info</h3>
+                </div>
+                <div class="badge-container">
+                    <span class="badge bg-revit">Revit</span>
+                    <span class="badge bg-dynamo">Dynamo</span>
+                    <span class="badge bg-python">Python</span>
+                </div>
+                
+                <h4>🎯 จุดประสงค์หลัก</h4>
+                <p>ควบคุมความถูกต้องของข้อมูล Project Information (เช่น ชื่อผู้ออกแบบ, เลขใบอนุญาต) ให้ตรงกันทุกโมเดลในโปรเจกต์</p>
+                
+                <h4>⚙️ การทำงาน</h4>
+                <p>สคริปต์ทำหน้าที่อ่านข้อมูลจากฐานข้อมูลกลาง (ไฟล์ Excel Standard) และยิงข้อมูลเขียนทับลงในโมเดล Revit อัตโนมัติ โดยอิงจากคีย์เวิร์ดของพารามิเตอร์</p>
+                
+                <h4>🚀 การนำไปพัฒนาต่อ</h4>
+                <ul>
+                    <li>เปลี่ยนจากการดึงไฟล์ Excel เป็นการเชื่อมต่อ API เข้ากับฐานข้อมูล (SQL) หรือ Google Sheets ของบริษัท</li>
+                </ul>
+            </div>
+
+            <!-- Project 3 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Family Combined Extractor</h3>
+                </div>
+                <div class="badge-container">
+                    <span class="badge bg-revit">Revit</span>
+                    <span class="badge bg-csharp">C# Add-in</span>
+                    <span class="badge bg-python">Python</span>
+                </div>
+                
+                <h4>🎯 จุดประสงค์หลัก</h4>
+                <p>สกัดข้อมูลพารามิเตอร์และรูปภาพพรีวิว (Thumbnail) ออกจากไฟล์ Family <code>.rfa</code> จำนวนมหาศาล เพื่อนำไปทำ Data Catalog</p>
+                
+                <h4>⚙️ การทำงาน</h4>
+                <p>สคริปต์จะวิ่งเข้าไปในโฟลเดอร์แบบ Recursive จัดการดึงภาพออกมาเซฟเป็นไฟล์ (PNG/JPG) พร้อมกับส่งออกข้อมูลทุกพารามิเตอร์ลงในไฟล์ <code>.csv</code> โดยมีระบบจัดการหน่วยความจำเพื่อป้องกันโปรแกรมแครช</p>
+                
+                <h4>🚀 การนำไปพัฒนาต่อ</h4>
+                <ul>
+                    <li>พัฒนาหน้า Web Catalog หรือ Dashboard เพื่อให้ทีมออกแบบสามารถค้นหา Family ได้ง่ายขึ้น</li>
+                </ul>
+            </div>
+
+            <!-- Project 4 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Navisworks Clash Reporter</h3>
+                </div>
+                <div class="badge-container">
+                    <span class="badge bg-navis">Navisworks</span>
+                    <span class="badge bg-dynamo">Dynamo</span>
+                    <span class="badge bg-python">Python</span>
+                </div>
+                
+                <h4>🎯 จุดประสงค์หลัก</h4>
+                <p>แก้ไขปัญหา Report ของ Navisworks ที่ดูยาก ไม่สามารถส่งต่อให้ผู้รับเหมาทำงานต่อได้สะดวก และทำให้พิกัดการชนสูญหาย</p>
+                
+                <h4>⚙️ การทำงาน</h4>
+                <p>ดึงเอาไฟล์ HTML หรือ XML จาก Navisworks มาเป็น Input แล้วสกัดเฉพาะพิกัด (X, Y, Z), ข้อมูลจุดชน และรูปภาพ จัดเรียงใหม่ในรูปแบบตารางที่อ่านง่าย</p>
+                
+                <h4>🚀 การนำไปพัฒนาต่อ</h4>
+                <ul>
+                    <li>ใช้ Revit API เพื่อให้สคริปต์สร้าง 3D Sphere หรือปักหมุดจุดชนลงในโมเดล Revit อัตโนมัติ เพื่อให้โมเดลเลอร์แก้ไขได้ทันที</li>
+                </ul>
+            </div>
+
+            <!-- Project 5 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Filter Cleaner Tools</h3>
+                </div>
+                <div class="badge-container">
+                    <span class="badge bg-revit">Revit</span>
+                    <span class="badge bg-dynamo">Dynamo</span>
+                    <span class="badge bg-python">Python</span>
+                </div>
+                
+                <h4>🎯 จุดประสงค์หลัก</h4>
+                <p>ทำความสะอาดไฟล์โมเดลที่รกรุงรัง ด้วยการสร้างระบบ "สแกนและยืนยันก่อนลบ" (Safe Delete) เพื่อป้องกันการเผลอลบผิดพลาดใน Dynamo</p>
+                
+                <h4>⚙️ การทำงาน</h4>
+                <p>เป็นสคริปต์สร้างหน้าต่าง UI แบบ Interactive มีช่อง Search และ Checkbox เมื่อผู้ใช้ยืนยัน ข้อมูลเฉพาะจุดที่เลือกจะถูกส่งออกไปเข้าโหนด Delete ต่อไป หากกดยกเลิก ระบบจะดัก Error โดยส่ง List ว่างกลับไป</p>
+                
+                <h4>🚀 การนำไปพัฒนาต่อ</h4>
+                <ul>
+                    <li>ขยายการใช้งานไปยังการทำความสะอาดโมเดลด้านอื่นๆ เช่น ลบ Sheet ว่าง, View ที่ไม่ได้วางบน Sheet, หรือ Line Styles ขยะ</li>
+                </ul>
+            </div>
+
+            <!-- Project 6 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Family Status Tracker</h3>
+                </div>
+                <div class="badge-container">
+                    <span class="badge bg-python">Python (Standalone)</span>
+                    <span class="badge bg-csharp">Excel</span>
+                </div>
+                
+                <h4>🎯 จุดประสงค์หลัก</h4>
+                <p>ลดเวลาการตรวจสอบไฟล์ Family และอัปเดตสถานะลงในตาราง Excel จากที่ต้องทำด้วยมือ (Manual) ให้กลายเป็นระบบอัตโนมัติ 100%</p>
+                
+                <h4>⚙️ การทำงาน</h4>
+                <p>สคริปต์จะสแกนหาไฟล์ .rfa, .rvt ในโฟลเดอร์ Library จากนั้นนำมาเทียบกับรายชื่อในตาราง Excel พร้อมลงวันที่อัปเดตล่าสุด สร้าง Log การอัปเดต จัดสีแจ้งเตือน (Conditional Formatting) และมีระบบล้าง Process ขยะ</p>
+                
+                <h4>🚀 การนำไปพัฒนาต่อ</h4>
+                <ul>
+                    <li>ตั้งค่า Windows Task Scheduler ให้โปรแกรมทำงานอัปเดตฐานข้อมูลด้วยตัวเองทุกๆ คืนโดยที่พนักงานไม่ต้องกดคำสั่งรัน</li>
+                </ul>
+            </div>
+        </div>
+
+
+
+                
+    </div>
+
+        <footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+            <p style="color: black; font-weight: bold; font-size: 1rem;">&copy; METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</p>
+        </footer>
+    </body>
+</html>
