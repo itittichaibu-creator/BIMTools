@@ -46,6 +46,8 @@ namespace MTC_1ClickPlot
                     string outMessage = "UI Closed";
                     var uiData = ui.GetUIData();
                     System.Collections.Generic.Dictionary<string, string> renameMap = null;
+                    DateTime printStartedAt = DateTime.MinValue;
+                    int expectedPrintCount = revitMgr.CountPrintableItemsForSelection(uiData, vsIdMap);
 
                     // 3. EXECUTION WITH TRANSACTION GROUP
                     using (TransactionGroup tg = new TransactionGroup(doc, "MTC: Smart Print Process"))
@@ -64,6 +66,7 @@ namespace MTC_1ClickPlot
                             // 3.2 Print
                             if (uiData.DoPrint)
                             {
+                                printStartedAt = DateTime.Now;
                                 using (Transaction tPrint = new Transaction(doc, "MTC: Setup Print"))
                                 {
                                     tPrint.Start();
@@ -72,7 +75,8 @@ namespace MTC_1ClickPlot
                                 }
 
                                 // 3.3 Spooler wait
-                                outMessage = Managers.PrintSystemManager.WaitForSpooler(uiData.PrinterName);
+                                int spoolerTimeout = Managers.PrintSystemManager.CalculateSpoolerTimeout(expectedPrintCount);
+                                outMessage = Managers.PrintSystemManager.WaitForSpooler(uiData.PrinterName, spoolerTimeout);
                             }
                             else
                             {
@@ -89,9 +93,18 @@ namespace MTC_1ClickPlot
                             tg.RollBack();
                         }
 
-                        // 4. Auto-Rename
+                        // 4. Auto-Rename / move output from the PDF24 temp folder
                         int mapCount = renameMap != null ? renameMap.Count : 0;
-                        if (uiData.DoPrint && !uiData.IsCombine && uiData.AutoRename && mapCount > 0)
+                        if (uiData.DoPrint && uiData.AutoRename && uiData.IsCombine)
+                        {
+                            outMessage += "\n⏳ กำลังรอไฟล์ Combined PDF จาก Temp เพื่อย้ายโฟลเดอร์...";
+                            string moveStatus = Managers.PrintSystemManager.WatchAndMoveCombinedFile(
+                                uiData.OutPath,
+                                printStartedAt,
+                                expectedPrintCount);
+                            outMessage += moveStatus;
+                        }
+                        else if (uiData.DoPrint && !uiData.IsCombine && uiData.AutoRename && mapCount > 0)
                         {
                             outMessage += "\n⏳ กำลังรอไฟล์จาก Temp เพื่อเปลี่ยนชื่อและย้ายโฟลเดอร์...";
                             string renameStatus = Managers.PrintSystemManager.WatchAndRenameFiles(renameMap, uiData.OutPath);

@@ -39,7 +39,7 @@ namespace MTC_1ClickPlot.Managers
                     }
                     if ((DateTime.Now - startTime).TotalSeconds > timeoutLimit)
                     {
-                        return "⚠️ Timeout 2 นาที ข้ามการรอและคืนค่าสี...";
+                        return string.Format("⚠️ Timeout {0} วินาที ข้ามการรอและคืนค่าสี...", timeoutLimit);
                     }
                     Thread.Sleep(1000);
                 }
@@ -51,13 +51,31 @@ namespace MTC_1ClickPlot.Managers
             }
         }
 
+        public static int CalculateSpoolerTimeout(int expectedCount)
+        {
+            int safeCount = Math.Max(1, expectedCount);
+            return Math.Max(120, safeCount * 5);
+        }
+
+        public static int CalculatePdfWatchTimeout(int expectedCount)
+        {
+            int safeCount = Math.Max(1, expectedCount);
+            return Math.Max(120, safeCount * 10);
+        }
+
+        public static int CalculateCombinedPdfTimeout(int expectedCount)
+        {
+            int safeCount = Math.Max(1, expectedCount);
+            return Math.Max(300, safeCount * 10);
+        }
+
         public static string WatchAndRenameFiles(Dictionary<string, string> renameMap, string outDir)
         {
             try
             {
                 int processed = 0;
                 int expected = renameMap.Count;
-                int timeout = 600;
+                int timeout = CalculatePdfWatchTimeout(expected);
                 DateTime startTime = DateTime.Now;
 
                 while (processed < expected)
@@ -119,11 +137,11 @@ namespace MTC_1ClickPlot.Managers
             }
         }
 
-        public static string WatchAndMoveCombinedFile(string outDir, DateTime printStartedAt)
+        public static string WatchAndMoveCombinedFile(string outDir, DateTime printStartedAt, int expectedCount)
         {
             try
             {
-                const int timeoutSeconds = 60;
+                int timeoutSeconds = CalculateCombinedPdfTimeout(expectedCount);
                 DateTime waitStartedAt = DateTime.Now;
                 DateTime minimumWriteTime = printStartedAt.AddSeconds(-5);
 

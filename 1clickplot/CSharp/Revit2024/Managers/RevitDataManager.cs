@@ -105,6 +105,42 @@ namespace MTC_1ClickPlot.Managers
             _doc.Regenerate();
         }
 
+        public int CountPrintableItemsForSelection(UI.UIData uiData, Dictionary<string, ElementId> vsIdMap)
+        {
+            int count = 0;
+
+            if (uiData.UseCustomMode)
+            {
+                foreach (var vid in uiData.SelectedViewIds)
+                {
+                    var view = _doc.GetElement(vid) as View;
+                    if (view != null && view.CanBePrinted)
+                    {
+                        count++;
+                    }
+                }
+            }
+            else
+            {
+                if (vsIdMap.ContainsKey(uiData.ViewSetName))
+                {
+                    var vsElem = _doc.GetElement(vsIdMap[uiData.ViewSetName]) as ViewSheetSet;
+                    if (vsElem != null)
+                    {
+                        foreach (View view in vsElem.Views)
+                        {
+                            if (view != null && view.CanBePrinted)
+                            {
+                                count++;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return Math.Max(1, count);
+        }
+
         public Dictionary<string, string> ApplyPrintSettingsAndSubmit(UI.UIData uiData, Dictionary<string, ElementId> psIdMap, Dictionary<string, ElementId> vsIdMap)
         {
             PrintManager pm = _doc.PrintManager;
@@ -149,7 +185,7 @@ namespace MTC_1ClickPlot.Managers
                 {
                     string sheetNum = sheet.SheetNumber;
                     
-                    // ใช้ Sheet Number เป็นชื่อไฟล์แทน
+                    // Sheet Number is the standard separated PDF file name.
                     string cleanVal = Regex.Replace(sheetNum, @"[\\/*?:""<>|]", "");
                     string newFilename = string.Format("{0}.pdf", cleanVal);
                     
@@ -172,7 +208,16 @@ namespace MTC_1ClickPlot.Managers
             }
             else
             {
-                pm.PrintToFileName = System.IO.Path.Combine(outDir, "Combined_Print.pdf");
+                if (uiData.AutoRename)
+                {
+                    if (!System.IO.Directory.Exists(Config.TEMP_PDF_FOLDER))
+                        System.IO.Directory.CreateDirectory(Config.TEMP_PDF_FOLDER);
+                    pm.PrintToFileName = System.IO.Path.Combine(Config.TEMP_PDF_FOLDER, "Combined_Print.pdf");
+                }
+                else
+                {
+                    pm.PrintToFileName = System.IO.Path.Combine(outDir, "Combined_Print.pdf");
+                }
             }
 
             // Apply Print Setting

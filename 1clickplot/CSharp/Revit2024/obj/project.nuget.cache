@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "Sl/4WmgEFSM=",
+  "success": true,
+  "projectFilePath": "D:\\itti\\mtc\\Handover\\1clickplot\\CSharp\\Revit2024\\MTC_1ClickPlot.Revit2024.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\ittichai.b\\.nuget\\packages\\microsoft.netframework.referenceassemblies\\1.0.3\\microsoft.netframework.referenceassemblies.1.0.3.nupkg.sha512",
+    "C:\\Users\\ittichai.b\\.nuget\\packages\\microsoft.netframework.referenceassemblies.net48\\1.0.3\\microsoft.netframework.referenceassemblies.net48.1.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

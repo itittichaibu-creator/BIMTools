@@ -39,7 +39,7 @@ namespace MTC_1ClickPlot.Managers
                     }
                     if ((DateTime.Now - startTime).TotalSeconds > timeoutLimit)
                     {
-                        return "⚠️ Timeout 2 นาที ข้ามการรอและคืนค่าสี...";
+                        return string.Format("⚠️ Timeout {0} วินาที ข้ามการรอและคืนค่าสี...", timeoutLimit);
                     }
                     Thread.Sleep(1000);
                 }
@@ -51,13 +51,31 @@ namespace MTC_1ClickPlot.Managers
             }
         }
 
+        public static int CalculateSpoolerTimeout(int expectedCount)
+        {
+            int safeCount = Math.Max(1, expectedCount);
+            return Math.Max(120, safeCount * 5);
+        }
+
+        public static int CalculatePdfWatchTimeout(int expectedCount)
+        {
+            int safeCount = Math.Max(1, expectedCount);
+            return Math.Max(120, safeCount * 10);
+        }
+
+        public static int CalculateCombinedPdfTimeout(int expectedCount)
+        {
+            int safeCount = Math.Max(1, expectedCount);
+            return Math.Max(300, safeCount * 10);
+        }
+
         public static string WatchAndRenameFiles(Dictionary<string, string> renameMap, string outDir)
         {
             try
             {
                 int processed = 0;
                 int expected = renameMap.Count;
-                int timeout = 600;
+                int timeout = CalculatePdfWatchTimeout(expected);
                 DateTime startTime = DateTime.Now;
 
                 while (processed < expected)
@@ -116,6 +134,74 @@ namespace MTC_1ClickPlot.Managers
             catch (Exception ex)
             {
                 return string.Format("\n❌ Rename Error: {0}", ex.Message);
+            }
+        }
+
+        public static string WatchAndMoveCombinedFile(string outDir, DateTime printStartedAt, int expectedCount)
+        {
+            try
+            {
+                int timeoutSeconds = CalculateCombinedPdfTimeout(expectedCount);
+                DateTime waitStartedAt = DateTime.Now;
+                DateTime minimumWriteTime = printStartedAt.AddSeconds(-5);
+
+                Directory.CreateDirectory(outDir);
+
+                while ((DateTime.Now - waitStartedAt).TotalSeconds <= timeoutSeconds)
+                {
+                    if (Directory.Exists(Config.TEMP_PDF_FOLDER))
+                    {
+                        string sourcePath = Directory
+                            .GetFiles(Config.TEMP_PDF_FOLDER, "*.pdf")
+                            .Where(path =>
+                                Path.GetFileNameWithoutExtension(path)
+                                    .IndexOf("Combined_Print", StringComparison.OrdinalIgnoreCase) >= 0)
+                            .Where(path => File.GetLastWriteTime(path) >= minimumWriteTime)
+                            .OrderByDescending(File.GetLastWriteTime)
+                            .FirstOrDefault();
+
+                        if (sourcePath != null)
+                        {
+                            string destinationPath = Path.Combine(outDir, Path.GetFileName(sourcePath));
+
+                            try
+                            {
+                                using (FileStream stream = File.Open(
+                                    sourcePath,
+                                    FileMode.Open,
+                                    FileAccess.Read,
+                                    FileShare.None))
+                                {
+                                }
+
+                                if (File.Exists(destinationPath))
+                                {
+                                    File.Delete(destinationPath);
+                                }
+                                File.Move(sourcePath, destinationPath);
+                                return string.Format(
+                                    "\n✅ ย้ายไฟล์ Combined PDF สำเร็จ: {0}",
+                                    Path.GetFileName(destinationPath));
+                            }
+                            catch (IOException)
+                            {
+                                // PDF24 may still be writing the file.
+                            }
+                            catch (UnauthorizedAccessException)
+                            {
+                                // Antivirus or a PDF viewer may briefly lock the file.
+                            }
+                        }
+                    }
+
+                    Thread.Sleep(1000);
+                }
+
+                return "\n⚠️ หมดเวลารอไฟล์ Combined PDF จาก PDF24 (Timeout)";
+            }
+            catch (Exception ex)
+            {
+                return string.Format("\n❌ Combined PDF Move Error: {0}", ex.Message);
             }
         }
     }

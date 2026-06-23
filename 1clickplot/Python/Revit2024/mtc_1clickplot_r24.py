@@ -42,14 +42,29 @@ from System.Windows.Forms import FolderBrowserDialog, DialogResult
 # 1. Config & Utilities
 # ==========================================
 # [USER CONFIG] Printer name, PDF24 temp folder and naming parameter are maintained here.
+def get_pdf24_auto_save_directory():
+    try:
+        import clr
+        clr.AddReference("mscorlib")
+        import Microsoft.Win32
+        key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(r"SOFTWARE\PDFPrint\Services\PDF")
+        if key is not None:
+            auto_save_dir = key.GetValue("AutoSaveDir")
+            key.Close()
+            if auto_save_dir and str(auto_save_dir).strip():
+                return str(auto_save_dir)
+    except Exception:
+        pass
+    return r"C:\Revit_PDF_Temp"
+
 class Config:
     IS_ACTIVE = IN[0] if isinstance(IN[0], bool) else True
     DEFAULT_EXCLUSIONS = ["Revision Clouds", "Revision Cloud Tags"]
     BLACK_COLOR = RevitColor(0, 0, 0)
     # [DEPENDENCY] Printer name must match Windows; PDF24 Auto-Save must match TEMP_PDF_FOLDER.
     TARGET_PRINTER = "PDF24"
-    TEMP_PDF_FOLDER = r"C:\Revit_PDF_Temp"
-    TARGET_PARAM_NAME = "Sheet Number" #"FileName" ของเดิม
+    TEMP_PDF_FOLDER = get_pdf24_auto_save_directory()
+    TARGET_PARAM_NAME = "Sheet Number"
 
     XAML_UI = """
     <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -100,7 +115,7 @@ class Config:
                 <Button Name="btnBrowse" Content="Browse..." Width="80" Height="25"/>
             </StackPanel>
 
-            <CheckBox Name="chkAutoRename" Content="เปิดใช้ระบบ Auto-Rename (ดึงชื่อไฟล์จาก Parameter 'FileName')" IsChecked="True" Margin="0,0,0,5" Foreground="#0055FF" FontWeight="Bold"/>
+            <CheckBox Name="chkAutoRename" Content="เปิดใช้ระบบ Auto-Rename (ตั้งชื่อไฟล์ด้วย Sheet Number อัตโนมัติ)" IsChecked="True" Margin="0,0,0,5" Foreground="#0055FF" FontWeight="Bold"/>
             <CheckBox Name="chkDoPrint" Content="สั่ง Plot ทันที (พร้อมระบบเช็คคิวอัจฉริยะ)" IsChecked="True" Margin="0,0,0,10"/>
             <Button Name="btnRun" Content="RUN PROCESS" Height="50" Background="#212121" Foreground="#FFFFFF" FontWeight="Bold"/>
             <TextBlock Text="© METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD" Foreground="#FF9E9E" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,0" FontSize="10"/>
@@ -111,6 +126,21 @@ class Config:
 
 def natural_sort_key(text):
     return [int(c) if c.isdigit() else c.lower() for c in re.split('([0-9]+)', text)]
+
+def normalize_expected_count(expected_count):
+    try:
+        return max(1, int(expected_count or 1))
+    except Exception:
+        return 1
+
+def calculate_spooler_timeout(expected_count):
+    return max(120, normalize_expected_count(expected_count) * 5)
+
+def calculate_pdf_watch_timeout(expected_count):
+    return max(120, normalize_expected_count(expected_count) * 10)
+
+def calculate_combined_pdf_timeout(expected_count):
+    return max(300, normalize_expected_count(expected_count) * 10)
 
 def get_elem(eid):
     try: return doc.GetElement(eid)
@@ -137,7 +167,7 @@ class PrintSystemManager:
                 if print_queue.NumberOfJobs == 0:
                     return u"✅ พิมพ์เสร็จสมบูรณ์! ระบบกำลังคืนค่าสี..."
                 if (time.time() - start_time) > timeout_limit:
-                    return u"⚠️ Timeout 2 นาที ข้ามการรอและคืนค่าสี..."
+                    return u"⚠️ Timeout {} วินาที ข้ามการรอและคืนค่าสี...".format(timeout_limit)
                 time.sleep(1)
         except Exception:
             time.sleep(5) # Fallback หากเข้าถึง Spooler ไม่ได้
@@ -148,7 +178,7 @@ class PrintSystemManager:
         try:
             processed = 0
             expected = len(rename_map)
-            timeout = 600
+            timeout = calculate_pdf_watch_timeout(expected)
             start_t = time.time()
             
             while processed < expected:
@@ -184,10 +214,53 @@ class PrintSystemManager:
         except Exception as e:
             return u"\n❌ Rename Error: " + str(e)
 
+    @staticmethod
+    def wait_and_move_combined_file(out_dir, min_mtime, expected_count=1):
+        try:
+            if not os.path.exists(out_dir):
+                os.makedirs(out_dir)
+
+            timeout = calculate_combined_pdf_timeout(expected_count)
+            start_t = time.time()
+
+            while time.time() - start_t <= timeout:
+                if os.path.exists(Config.TEMP_PDF_FOLDER):
+                    candidates = []
+                    for filename in os.listdir(Config.TEMP_PDF_FOLDER):
+                        if not filename.lower().endswith(".pdf"):
+                            continue
+                        if "combined_print" not in os.path.splitext(filename)[0].lower():
+                            continue
+                        old_path = os.path.join(Config.TEMP_PDF_FOLDER, filename)
+                        try:
+                            if min_mtime is not None and os.path.getmtime(old_path) < (min_mtime - 5):
+                                continue
+                            candidates.append(old_path)
+                        except Exception:
+                            pass
+
+                    candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+                    for old_path in candidates:
+                        new_path = os.path.join(out_dir, os.path.basename(old_path))
+                        if os.path.exists(new_path):
+                            try: os.remove(new_path)
+                            except Exception: pass
+                        try:
+                            shutil.move(old_path, new_path)
+                            return u"\n✅ ย้ายไฟล์ Combined PDF สำเร็จ: {}".format(os.path.basename(new_path))
+                        except Exception:
+                            pass
+                time.sleep(1)
+
+            return u"\n⚠️ หมดเวลารอไฟล์ Combined PDF จาก PDF24 (Timeout)"
+        except Exception as e:
+            return u"\n❌ Combined PDF Move Error: " + str(e)
+
 class RevitDataManager:
     def __init__(self, doc):
         self.doc = doc
         self.cat_obj_map = {}
+        self.last_expected_print_count = 1
 
     def get_print_settings(self):
         ps_elems = FilteredElementCollector(self.doc).OfClass(PrintSetting).ToElements()
@@ -236,6 +309,23 @@ class RevitDataManager:
                 except AttributeError: pass
         self.doc.Regenerate()
 
+    def _get_items_for_print(self, ui_data, vs_id_map):
+        items = []
+        if ui_data['use_custom_mode']:
+            for vid in ui_data['selected_view_ids']:
+                v = get_elem(vid)
+                if v and getattr(v, 'CanBePrinted', True):
+                    items.append(v)
+        else:
+            vs_id = vs_id_map.get(ui_data['view_set'])
+            if vs_id:
+                vs_elem = get_elem(vs_id)
+                if vs_elem:
+                    for v in vs_elem.Views:
+                        if v and getattr(v, 'CanBePrinted', True):
+                            items.append(v)
+        return items
+
     def apply_print_settings_and_submit(self, ui_data, ps_id_map, vs_id_map):
         pm = self.doc.PrintManager
         pm.SelectNewPrintDriver(ui_data['printer'])
@@ -246,24 +336,16 @@ class RevitDataManager:
         if not os.path.exists(out_dir): os.makedirs(out_dir)
 
         pm.CombinedFile = ui_data['is_combine']
+        items_to_print = self._get_items_for_print(ui_data, vs_id_map)
+        self.last_expected_print_count = normalize_expected_count(len(items_to_print))
         
         # --- Auto Rename Prep ---
         rename_map = {}
         if not pm.CombinedFile and ui_data.get('auto_rename', False):
             sheets_to_print = []
-            if ui_data['use_custom_mode']:
-                for vid in ui_data['selected_view_ids']:
-                    v = get_elem(vid)
-                    if v and isinstance(v, ViewSheet):
-                        sheets_to_print.append(v)
-            else:
-                vs_id = vs_id_map.get(ui_data['view_set'])
-                if vs_id:
-                    vs_elem = get_elem(vs_id)
-                    if vs_elem:
-                        for v in vs_elem.Views:
-                            if isinstance(v, ViewSheet):
-                                sheets_to_print.append(v)
+            for item in items_to_print:
+                if isinstance(item, ViewSheet):
+                    sheets_to_print.append(item)
             
             for sheet in sheets_to_print:
                 sheet_num = sheet.SheetNumber
@@ -285,7 +367,12 @@ class RevitDataManager:
             else:
                 pm.PrintToFileName = os.path.join(out_dir, "Sheet.pdf")
         else:
-            pm.PrintToFileName = os.path.join(out_dir, "Combined_Print.pdf")
+            if ui_data.get('auto_rename', False):
+                if not os.path.exists(Config.TEMP_PDF_FOLDER):
+                    os.makedirs(Config.TEMP_PDF_FOLDER)
+                pm.PrintToFileName = os.path.join(Config.TEMP_PDF_FOLDER, "Combined_Print.pdf")
+            else:
+                pm.PrintToFileName = os.path.join(out_dir, "Combined_Print.pdf")
 
         # Apply Print Setting
         ps_id = ps_id_map.get(ui_data['print_setting'])
@@ -449,6 +536,8 @@ def main_process():
     
     out_message = u"UI ถูกยกเลิก"
     rename_map = {}
+    print_started_at = None
+    expected_print_count = 1
 
     try:
         # --- 1. Data Prep ---
@@ -479,13 +568,18 @@ def main_process():
 
                 # 3.2 สั่ง Print
                 if ui.ui_data['do_print']:
+                    print_started_at = time.time()
                     t_print = Transaction(doc, "MTC: Setup Print")
                     t_print.Start()
                     rename_map = revit_mgr.apply_print_settings_and_submit(ui.ui_data, ps_id_map, vs_id_map)
+                    expected_print_count = revit_mgr.last_expected_print_count
                     t_print.Commit()
 
                     # 3.3 รอคิวปริ้น (ขณะที่ยังอยู่ใน TransactionGroup)
-                    spool_status = PrintSystemManager.wait_for_spooler(ui.ui_data['printer'])
+                    spool_status = PrintSystemManager.wait_for_spooler(
+                        ui.ui_data['printer'],
+                        calculate_spooler_timeout(expected_print_count)
+                    )
                     out_message = spool_status
                 else:
                     out_message = u"✅ เปลี่ยนสีเสร็จสิ้น (ไม่ได้สั่ง Print)"
@@ -502,6 +596,14 @@ def main_process():
                 out_message += u"\n⏳ กำลังรอไฟล์จาก PDF24 เพื่อเปลี่ยนชื่อและย้ายโฟลเดอร์..."
                 rename_status = PrintSystemManager.watch_and_rename_files(rename_map, ui.ui_data['out_path'])
                 out_message += rename_status
+            elif ui.ui_data.get('do_print') and ui.ui_data.get('is_combine') and ui.ui_data.get('auto_rename'):
+                out_message += u"\n⏳ กำลังรอไฟล์ Combined PDF จาก Temp เพื่อย้ายโฟลเดอร์..."
+                move_status = PrintSystemManager.wait_and_move_combined_file(
+                    ui.ui_data['out_path'],
+                    print_started_at,
+                    expected_print_count
+                )
+                out_message += move_status
 
     except Exception as e:
         out_message = u"❌ System Error: " + str(e)

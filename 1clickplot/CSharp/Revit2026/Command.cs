@@ -47,6 +47,7 @@ namespace MTC_1ClickPlot
                     var uiData = ui.GetUIData();
                     System.Collections.Generic.Dictionary<string, string> renameMap = null;
                     DateTime printStartedAt = DateTime.MinValue;
+                    int expectedPrintCount = revitMgr.CountPrintableItemsForSelection(uiData, vsIdMap);
 
                     // 3. EXECUTION WITH TRANSACTION GROUP
                     using (TransactionGroup tg = new TransactionGroup(doc, "MTC: Smart Print Process"))
@@ -74,7 +75,8 @@ namespace MTC_1ClickPlot
                                 }
 
                                 // 3.3 Spooler wait
-                                outMessage = Managers.PrintSystemManager.WaitForSpooler(uiData.PrinterName);
+                                int spoolerTimeout = Managers.PrintSystemManager.CalculateSpoolerTimeout(expectedPrintCount);
+                                outMessage = Managers.PrintSystemManager.WaitForSpooler(uiData.PrinterName, spoolerTimeout);
                             }
                             else
                             {
@@ -98,7 +100,8 @@ namespace MTC_1ClickPlot
                             outMessage += "\n⏳ กำลังรอไฟล์ Combined PDF จาก Temp เพื่อย้ายโฟลเดอร์...";
                             string moveStatus = Managers.PrintSystemManager.WatchAndMoveCombinedFile(
                                 uiData.OutPath,
-                                printStartedAt);
+                                printStartedAt,
+                                expectedPrintCount);
                             outMessage += moveStatus;
                         }
                         else if (uiData.DoPrint && !uiData.IsCombine && uiData.AutoRename && mapCount > 0)

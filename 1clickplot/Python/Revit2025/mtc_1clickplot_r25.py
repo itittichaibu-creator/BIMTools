@@ -126,22 +126,36 @@ from System.Windows.Forms import (
 # -----------------------------------------------------------------------------
 
 # [USER CONFIG] Review printer, temp/output folders and naming rules when workstation standards change.
+def get_pdf24_auto_save_directory():
+    try:
+        import clr
+        clr.AddReference("mscorlib")
+        import Microsoft.Win32
+        key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(r"SOFTWARE\PDFPrint\Services\PDF")
+        if key is not None:
+            auto_save_dir = key.GetValue("AutoSaveDir")
+            key.Close()
+            if auto_save_dir and str(auto_save_dir).strip():
+                return str(auto_save_dir)
+    except Exception:
+        pass
+    return r"C:\Revit_PDF_Temp"
+
 class MTCPlotConfig(object):
     """Central configuration for MTC Plot Tools."""
 
     TOOL_NAME = 'MTC Plot Tools'
     VERSION = 'v02 Debugged UI CPython3 Build'
-
-    DEFAULT_EXCLUSIONS = ['Revision Clouds', 'Revision Cloud Tags']
+    
+    IS_ACTIVE = RUN_SCRIPT if isinstance(RUN_SCRIPT, bool) else True
+    DEFAULT_EXCLUSIONS = ["Revision Clouds", "Revision Cloud Tags"]
     BLACK_COLOR = RevitColor(0, 0, 0)
-
+    
     # [DEPENDENCY] Printer name must match Windows; PDF24 Auto-Save must match TEMP_PDF_FOLDER.
-    TARGET_PRINTER = 'PDF24'
-    TEMP_PDF_FOLDER = r'C:\Revit_PDF_Temp'
-    DEFAULT_OUTPUT_FOLDER = r'C:\Temp'
-
-    # Original script note: previously used FileName. Current code uses Sheet Number.
+    TARGET_PRINTER = "PDF24"
+    TEMP_PDF_FOLDER = get_pdf24_auto_save_directory()
     TARGET_PARAM_NAME = 'Sheet Number'
+    DEFAULT_OUTPUT_FOLDER = r'C:\Temp'
 
     MAIN_BG = DrawingColor.FromArgb(245, 245, 245)
     HEADER_BG = DrawingColor.FromArgb(224, 224, 224)
@@ -197,6 +211,25 @@ def ensure_folder(folder_path):
     if not os.path.exists(folder_path):
         os.makedirs(folder_path)
 
+
+def normalize_expected_count(expected_count):
+    try:
+        return max(1, int(expected_count or 1))
+    except Exception:
+        return 1
+
+
+def calculate_spooler_timeout(expected_count):
+    return max(120, normalize_expected_count(expected_count) * 5)
+
+
+def calculate_pdf_watch_timeout(expected_count):
+    return max(120, normalize_expected_count(expected_count) * 10)
+
+
+def calculate_combined_pdf_timeout(expected_count):
+    return max(300, normalize_expected_count(expected_count) * 10)
+
 # -----------------------------------------------------------------------------
 # 5. Print system manager
 # -----------------------------------------------------------------------------
@@ -238,7 +271,7 @@ class MTCPrintSystemManager(object):
             return u'✅ ส่งคำสั่ง Plot สำเร็จ (Fallback 5s; ไม่สามารถอ่านคิว Printer ได้)', warning
 
     @staticmethod
-    def wait_and_move_combined_file(out_dir, min_mtime):
+    def wait_and_move_combined_file(out_dir, min_mtime, expected_count=1):
         """Watch PDF24 temp folder for a combined PDF and move it to out_dir."""
         warnings = []
         try:
@@ -247,7 +280,7 @@ class MTCPrintSystemManager(object):
             if not os.path.exists(search_dir):
                 return u'', 0, warnings
 
-            timeout = 300
+            timeout = calculate_combined_pdf_timeout(expected_count)
             start_t = time.time()
             
             while (time.time() - start_t) < timeout:
@@ -302,7 +335,7 @@ class MTCPrintSystemManager(object):
                     )
 
             # [USER CONFIG] Maximum wait and no-new-file cutoff for separated PDF output.
-            timeout = 600
+            timeout = calculate_pdf_watch_timeout(expected)
             idle_timeout = 60
             start_t = time.time()
             last_activity_t = time.time()
@@ -509,6 +542,9 @@ class MTCRevitPrintDataManager(object):
                     except Exception:
                         pass
         return items
+
+    def count_printable_items(self, ui_data, vs_id_map):
+        return normalize_expected_count(len(self._get_items_for_rename(ui_data, vs_id_map)))
 
     def _build_rename_map(self, ui_data, vs_id_map):
         rename_map = {}
@@ -1048,6 +1084,7 @@ class MTCPlotToolsApplication(object):
             color_changed = 0
             color_skipped = 0
             print_started_at = None
+            expected_print_count = revit_mgr.count_printable_items(ui_data, vs_id_map)
 
             tg = TransactionGroup(self.doc, 'MTC: Smart Print Process')
             tg_started = False
@@ -1076,7 +1113,8 @@ class MTCPlotToolsApplication(object):
                     t_print = None
 
                     spool_status, spool_warning = MTCPrintSystemManager.wait_for_spooler(
-                        ui_data.get('printer')
+                        ui_data.get('printer'),
+                        calculate_spooler_timeout(expected_print_count)
                     )
                     if spool_warning:
                         self.warnings.append(spool_warning)
@@ -1115,7 +1153,7 @@ class MTCPlotToolsApplication(object):
             if ui_data.get('do_print') and ui_data.get('is_combine'):
                 out_message += u'\n⏳ กำลังรอไฟล์จาก PDF24 เพื่อย้ายไปยังโฟลเดอร์ปลายทาง...'
                 move_status, moved_count, move_warnings = MTCPrintSystemManager.wait_and_move_combined_file(
-                    ui_data.get('out_path'), print_started_at
+                    ui_data.get('out_path'), print_started_at, expected_print_count
                 )
                 out_message += move_status
                 self.output['printed_file_count'] = moved_count

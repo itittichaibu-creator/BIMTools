@@ -1,71 +1,258 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>คู่มือการใช้งาน: Revit Family QA Inspector (C# Add-in)</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Revit Family QA Inspector</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
+                  :root {
+              --primary: #ec4899;
+              --primary-hover: #db2777;
+              --bg: #f3f4f6;
+              --surface: rgba(255, 255, 255, 0.85);
+              --text-main: #1f2937;
+              --text-muted: #4b5563;
+              --border: #e5e7eb;
+              --accent: #db2777;
+          }
+
         body {
             font-family: 'Prompt', 'Inter', sans-serif;
-            background-color: #f3f4f6;
-            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
-            background-size: 20px 20px;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
         }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
         }
-        .excel-table {
-            border-collapse: collapse;
-            width: 100%;
-            background: white;
-            font-size: 0.85rem;
-        }
-        .excel-table th {
-            border: 1px solid #d1d5db;
-            padding: 8px;
-            font-weight: 600;
-            color: white;
-        }
-        .excel-table td {
-            border: 1px solid #d1d5db;
-            padding: 8px;
+
+        header {
             text-align: center;
+            margin-bottom: 5rem;
         }
-        .excel-table tr:nth-child(even) {
-            background-color: #f9fafb;
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #c084fc, #ec4899, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
         }
         
-        .header-general { background-color: #4b5563; } /* Gray 600 */
-        .header-builtin { background-color: #1e3a8a; } /* Blue 900 */
-        .header-family { background-color: #166534; } /* Green 800 */
-        .header-shared { background-color: #c2410c; } /* Orange 700 */
-        .cell-missing { background-color: #e5e7eb; color: #9ca3af; } /* Gray 200 */
-        
-        .merge-cell {
-            vertical-align: middle !important;
-            font-weight: bold;
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
         }
-        .img-placeholder {
-            width: 100px;
-            height: 100px;
-            background: #f3f4f6;
-            border: 1px dashed #9ca3af;
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+        
+        .card:hover::before { opacity: 1; }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 1rem 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto;
-            color: #6b7280;
-            font-size: 0.8rem;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
         }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-header {
+            padding: 2rem 2.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 24px 24px 0 0;
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(to right, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .close-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 1.2rem;
+        }
+
+        .close-btn:hover {
+            background: rgba(244, 63, 94, 0.2);
+            color: #f43f5e;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2.5rem;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .section-block {
+            margin-bottom: 2.5rem;
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-top: 0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .section-icon {
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+        }
+
+        .markdown-body {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        .markdown-body p { margin-top: 0; }
+        .markdown-body a { color: #a78bfa; text-decoration: none; }
+        .markdown-body a:hover { text-decoration: underline; }
+        .markdown-body code { background: rgba(0,0,0,0.3); padding: 0.2rem 0.4rem; border-radius: 4px; font-family: monospace; color: #f472b6; }
+        .markdown-body pre { background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; overflow-x: auto; }
+        .markdown-body ul, .markdown-body ol { padding-left: 1.5rem; }
+        .markdown-body img { max-width: 100%; border-radius: 8px; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
     </style>
 </head>
-<body class="text-gray-800 antialiased py-10 px-4 md:px-0">
+<body>
+
 
 <div class="max-w-5xl mx-auto space-y-10">
     
@@ -293,12 +480,12 @@
             <h3 style="color: var(--icon-revit); font-weight: 600; margin-bottom: 1rem; font-size: 1.25rem;">💻 สำหรับเวอร์ชัน C# Add-in</h3>
             <p style="margin-bottom: 0.5rem; font-weight: 500;">ไฟล์ที่ต้องใช้ (จากโฟลเดอร์ RevitFamilyQAInspector\CSharp):</p>
             <ul style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
-                <li><strong>ไฟล์ DLL:</strong> <code>bin\Release\net8.0-windows\RevitFamilyQAInspector.dll</code> (หรือ net48 สำหรับ Revit 2024)</li>
+                <li><strong>ไฟล์ DLL:</strong> <code>Release\Revit20XX\RevitFamilyQAInspector.dll</code> (เลือกชุด Release ให้ตรงกับ Revit ที่ใช้งาน)</li>
                 <li><strong>ไฟล์ Addin:</strong> <code>RevitFamilyQAInspector.addin</code></li>
             </ul>
             <p style="margin-bottom: 0.5rem; font-weight: 500;">วิธีติดตั้ง:</p>
             <ol style="margin-bottom: 1rem; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.6;">
-                <li>นำไฟล์ทั้งสอง (DLL และ Addin) ไปวางไว้ที่: <br><code style="background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 4px;">%AppData%\Autodesk\Revit\Addins\[Revit Version]\</code></li>
+                <li>คัดลอกไฟล์ .addin ชั้นนอก พร้อมโฟลเดอร์ชื่อเครื่องมือทั้งโฟลเดอร์จาก Release package ไปวางคู่กันที่: <br><code style="background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 4px;">%AppData%\Autodesk\Revit\Addins\[Revit Version]\</code></li>
                 <li>ตัวอย่างเช่น: <code style="background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 4px;">C:\Users\Username\AppData\Roaming\Autodesk\Revit\Addins\2024\</code></li>
                 <li>เปิดโปรแกรม Revit ขึ้นมา จะมีหน้าต่างแจ้งเตือน Security ให้กด <strong>Always Load</strong></li>
             </ol>
@@ -335,5 +522,7 @@
 <footer style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border);">
             <p style="color: black; font-weight: bold; font-size: 1rem;">&copy; METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</p>
         </footer>
-    </body>
+    
+</body>
 </html>
+

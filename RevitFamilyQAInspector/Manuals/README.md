@@ -1,4 +1,4 @@
-# Revit Family QA Inspector (MTC Tools)
+﻿# Revit Family QA Inspector (MTC Tools)
 
 ## 🎯 วัตถุประสงค์ของการพัฒนา
 การจัดการและตรวจสอบข้อมูลพารามิเตอร์ภายใน Family Library ที่มีเป็นพันๆ ชิ้นเป็นงานที่ยากมาก การจะเปิดดูทีละไฟล์ย่อมเป็นไปไม่ได้ เครื่องมือนี้ถูกพัฒนาขึ้นเพื่อสกัด (Extract) ทั้งพารามิเตอร์และ **รูปภาพ 3D Preview** ของ Family ออกมาเป็นไฟล์ตาราง Excel เล่มเดียวจบ เพื่อทำ Family Catalog หรือตรวจสอบมาตรฐาน
@@ -75,10 +75,10 @@
 ---
 
 ## วิธีการติดตั้ง
-1. คัดลอกโฟลเดอร์ผลลัพธ์ที่ได้จากการ Build (เช่น `bin\Release\net48\` หรือ `net8.0-windows\`)
-2. นำไฟล์ทั้งหมดด้านใน (ประกอบไปด้วย `.dll` ของโปรแกรม และ `.dll` ของไลบรารีเสริม) ไปวางไว้ที่โฟลเดอร์ Add-ins ของ Revit:
+1. เลือกชุดติดตั้งจาก `Release\Revit20XX` ที่ตรงกับ Revit version และผ่านการ Build แล้ว
+2. คัดลอกไฟล์ `.addin` ชั้นนอก พร้อมโฟลเดอร์ชื่อเครื่องมือทั้งโฟลเดอร์จาก Release package ไปวางคู่กันที่โฟลเดอร์ Add-ins ของ Revit:
    - `%AppData%\Autodesk\Revit\Addins\[Year]`
-3. นำไฟล์ `RevitFamilyQAInspector.addin` ไปวางคู่กัน
+3. ตรวจสอบว่าไฟล์ `RevitFamilyQAInspector.addin` อยู่คู่กับโฟลเดอร์ `RevitFamilyQAInspector` และค่า `<Assembly>` ชี้ไปที่ `RevitFamilyQAInspector\\RevitFamilyQAInspector.dll`
 4. เปิดโปรแกรม Revit จะมีแท็บคำว่า **MTC Tools** ปรากฏขึ้นมา
 
 ## วิธีการใช้งานเบื้องต้น
@@ -187,3 +187,5 @@
 <div align="center">
   <b>&copy; 2026 METRIC CONSULTING ENGINEERS AND ARCHITECTS CO.,LTD</b>
 </div>
+
+

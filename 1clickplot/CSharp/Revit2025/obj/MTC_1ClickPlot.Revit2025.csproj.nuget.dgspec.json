@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "G:\\It Ex\\Handover\\BIM Tools\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj": {}
+    "D:\\itti\\mtc\\Handover\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj": {}
   },
   "projects": {
-    "G:\\It Ex\\Handover\\BIM Tools\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj": {
+    "D:\\itti\\mtc\\Handover\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "G:\\It Ex\\Handover\\BIM Tools\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj",
+        "projectUniqueName": "D:\\itti\\mtc\\Handover\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj",
         "projectName": "MTC_1ClickPlot",
-        "projectPath": "G:\\It Ex\\Handover\\BIM Tools\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj",
+        "projectPath": "D:\\itti\\mtc\\Handover\\1clickplot\\CSharp\\Revit2025\\MTC_1ClickPlot.Revit2025.csproj",
         "packagesPath": "C:\\Users\\ittichai.b\\.nuget\\packages\\",
-        "outputPath": "G:\\It Ex\\Handover\\BIM Tools\\1clickplot\\CSharp\\Revit2025\\obj\\",
+        "outputPath": "D:\\itti\\mtc\\Handover\\1clickplot\\CSharp\\Revit2025\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\ittichai.b\\AppData\\Roaming\\NuGet\\NuGet.Config"

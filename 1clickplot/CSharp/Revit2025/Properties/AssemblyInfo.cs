@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 [assembly: AssemblyTitle("MTC_1ClickPlot")]
 [assembly: AssemblyDescription("")]
@@ -11,6 +12,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCulture("")]
 
 [assembly: ComVisible(false)]
+[assembly: SupportedOSPlatform("windows7.0")]
 [assembly: Guid("4A1B2C3D-4E5F-6A7B-8C9D-0E1F2A3B4C5D")]
 
 [assembly: AssemblyVersion("1.0.0.0")]

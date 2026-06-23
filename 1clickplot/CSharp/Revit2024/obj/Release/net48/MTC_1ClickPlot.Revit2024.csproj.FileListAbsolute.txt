@@ -1,0 +1,11 @@
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\bin\Release\net48\MTC_1ClickPlot.dll
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\bin\Release\net48\MTC_1ClickPlot.pdb
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\MTC_1ClickPlot.Revit2024.csproj.AssemblyReference.cache
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\UI\PrintUI.baml
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\UI\PrintUI.g.cs
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\MTC_1ClickPlot_MarkupCompile.cache
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\MTC_1ClickPlot.g.resources
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\MTC_1ClickPlot.Revit2024.GeneratedMSBuildEditorConfig.editorconfig
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\MTC_1ClickPlot.Revit2024.csproj.CoreCompileInputs.cache
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\MTC_1ClickPlot.dll
+D:\itti\mtc\Handover\1clickplot\CSharp\Revit2024\obj\Release\net48\MTC_1ClickPlot.pdb

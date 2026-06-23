@@ -2,7 +2,7 @@
 <RevitAddIns>
   <AddIn Type="Application">
     <Name>RevitFamilyFileExporter</Name>
-    <Assembly>RevitFamilyFileExporter.dll</Assembly>
+    <Assembly>RevitFamilyFileExporter\RevitFamilyFileExporter.dll</Assembly>
     <AddInId>74e444aa-ddc6-40b4-be85-fc1ff507a63e</AddInId>
     <FullClassName>RevitFamilyFileExporter.App</FullClassName>
     <VendorId>MTC</VendorId>
